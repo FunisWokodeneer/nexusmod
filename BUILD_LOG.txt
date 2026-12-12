@@ -1,4 +1,4 @@
-exit code: 0
+exit code: 1
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.6.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
 
@@ -6,20 +6,77 @@ Daemon will be stopped at the end of the build
 Fabric Loom: 1.17.21
 
 > Task :compileJava
-> Task :processResources
-> Task :classes
-> Task :processIncludeJars
-> Task :compileTestJava NO-SOURCE
-> Task :processTestResources NO-SOURCE
-> Task :testClasses UP-TO-DATE
-> Task :jar
-> Task :assemble
-> Task :test NO-SOURCE
-> Task :validateAccessWidener NO-SOURCE
-> Task :check UP-TO-DATE
-> Task :build
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797092699108.json
+/home/runner/work/nexusmod/nexusmod/src/main/java/com/nexus/server/phone/PhoneItem.java:37: error: no suitable method found for drop(ItemStack,boolean)
+			player.drop(phone, false);
+			      ^
+    method ServerPlayer.drop(ItemStack,boolean,Prediction) is not applicable
+      (actual and formal argument lists differ in length)
+    method ServerPlayer.drop(boolean) is not applicable
+      (actual and formal argument lists differ in length)
+/home/runner/work/nexusmod/nexusmod/src/main/java/com/nexus/server/phone/PhoneUI.java:34: error: cannot find symbol
+			return BedrockPhoneUI.isBedrockPlayer(id);
+			       ^
+  symbol:   variable BedrockPhoneUI
+  location: class PhoneUI
+/home/runner/work/nexusmod/nexusmod/src/main/java/com/nexus/server/phone/PhoneUI.java:43: error: cannot find symbol
+				BedrockPhoneUI.openHome(p);
+				^
+  symbol:   variable BedrockPhoneUI
+  location: class PhoneUI
+/home/runner/work/nexusmod/nexusmod/src/main/java/com/nexus/server/phone/PhoneUI.java:55: error: cannot find symbol
+				BedrockPhoneUI.openApp(p, appId);
+				^
+  symbol:   variable BedrockPhoneUI
+  location: class PhoneUI
+/home/runner/work/nexusmod/nexusmod/src/main/java/com/nexus/server/phone/PhoneUI.java:67: error: cannot find symbol
+				BedrockPhoneUI.incomingCall(callee, callerName);
+				^
+  symbol:   variable BedrockPhoneUI
+  location: class PhoneUI
+5 errors
 
-BUILD SUCCESSFUL in 23s
-4 actionable tasks: 4 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.0/userguide/configuration_cache_enabling.html
+> Task :compileJava FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797096496164.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/nexusmod/nexusmod/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':compileJava' (registered by plugin class 'org.gradle.api.plugins.JavaBasePlugin').
+> Compilation failed; see the compiler output below.
+  /home/runner/work/nexusmod/nexusmod/src/main/java/com/nexus/server/phone/PhoneItem.java:37: error: no suitable method found for drop(ItemStack,boolean)
+  			player.drop(phone, false);
+  			      ^
+      method ServerPlayer.drop(ItemStack,boolean,Prediction) is not applicable
+        (actual and formal argument lists differ in length)
+      method ServerPlayer.drop(boolean) is not applicable
+        (actual and formal argument lists differ in length)
+  /home/runner/work/nexusmod/nexusmod/src/main/java/com/nexus/server/phone/PhoneUI.java:34: error: cannot find symbol
+  			return BedrockPhoneUI.isBedrockPlayer(id);
+  			       ^
+    symbol:   variable BedrockPhoneUI
+    location: class PhoneUI
+  /home/runner/work/nexusmod/nexusmod/src/main/java/com/nexus/server/phone/PhoneUI.java:43: error: cannot find symbol
+  				BedrockPhoneUI.openHome(p);
+  				^
+    symbol:   variable BedrockPhoneUI
+    location: class PhoneUI
+  /home/runner/work/nexusmod/nexusmod/src/main/java/com/nexus/server/phone/PhoneUI.java:55: error: cannot find symbol
+  				BedrockPhoneUI.openApp(p, appId);
+  				^
+    symbol:   variable BedrockPhoneUI
+    location: class PhoneUI
+  /home/runner/work/nexusmod/nexusmod/src/main/java/com/nexus/server/phone/PhoneUI.java:67: error: cannot find symbol
+  				BedrockPhoneUI.incomingCall(callee, callerName);
+  				^
+    symbol:   variable BedrockPhoneUI
+    location: class PhoneUI
+  5 errors
+
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+BUILD FAILED in 28s
+1 actionable task: 1 executed
