@@ -32,6 +32,9 @@ public class EconomyCommands {
             case "pay":
                 payPlayer(player, subArgs);
                 break;
+            case "give":
+                givePlayer(player, subArgs);
+                break;
             case "activities":
                 listActivities(player, subArgs);
                 break;
@@ -53,6 +56,22 @@ public class EconomyCommands {
         }
     }
     
+    private static boolean isAdmin(ServerPlayer player) {
+        return player.createCommandSourceStack().permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_ADMIN);
+    }
+    
+    /**
+     * Find an online player by name (case-insensitive), or null
+     */
+    private static ServerPlayer findOnlinePlayer(ServerPlayer asker, String name) {
+        for (ServerPlayer p : asker.level().getServer().getPlayerList().getPlayers()) {
+            if (p.getName().getString().equalsIgnoreCase(name)) {
+                return p;
+            }
+        }
+        return null;
+    }
+    
     /**
      * Show player balance
      */
@@ -63,7 +82,7 @@ public class EconomyCommands {
     }
     
     /**
-     * Pay another player
+     * Pay another (online) player
      * /economy pay <player> <amount>
      */
     private static void payPlayer(ServerPlayer player, String[] args) {
@@ -82,19 +101,74 @@ public class EconomyCommands {
             return;
         }
         
-        if (amount <= 0) {
-            player.sendSystemMessage(Component.literal("§cAmount must be positive!"));
+        if (Double.isNaN(amount) || Double.isInfinite(amount) || amount <= 0) {
+            player.sendSystemMessage(Component.literal("§cAmount must be a positive number!"));
             return;
         }
         
-        // Check if player has funds
-        if (!economy.withdrawFunds(player.getUUID(), amount)) {
+        ServerPlayer target = findOnlinePlayer(player, targetName);
+        if (target == null) {
+            player.sendSystemMessage(Component.literal("§cPlayer not found online: " + targetName));
+            return;
+        }
+        
+        if (target.getUUID().equals(player.getUUID())) {
+            player.sendSystemMessage(Component.literal("§cYou can't pay yourself!"));
+            return;
+        }
+        
+        if (!economy.transfer(player.getUUID(), target.getUUID(), amount)) {
             player.sendSystemMessage(Component.literal("§cInsufficient funds!"));
             return;
         }
         
+        String senderName = player.getName().getString();
+        String receiverName = target.getName().getString();
         player.sendSystemMessage(
-            Component.literal(String.format("§aTransferred §e$%.0f §ato §f%s", amount, targetName)));
+            Component.literal(String.format("§aSent §e$%.0f §ato §f%s", amount, receiverName)));
+        target.sendSystemMessage(
+            Component.literal(String.format("§aYou received §e$%.0f §afrom §f%s", amount, senderName)));
+    }
+    
+    /**
+     * Admin: give money to an online player
+     * /economy give <player> <amount>
+     */
+    private static void givePlayer(ServerPlayer player, String[] args) {
+        if (!isAdmin(player)) {
+            player.sendSystemMessage(Component.literal("§cYou don't have permission for this!"));
+            return;
+        }
+        if (args.length < 2) {
+            player.sendSystemMessage(Component.literal("§cUsage: /economy give <player> <amount>"));
+            return;
+        }
+        
+        double amount;
+        try {
+            amount = Double.parseDouble(args[1]);
+        } catch (NumberFormatException e) {
+            player.sendSystemMessage(Component.literal("§cInvalid amount!"));
+            return;
+        }
+        if (Double.isNaN(amount) || Double.isInfinite(amount) || amount <= 0) {
+            player.sendSystemMessage(Component.literal("§cAmount must be a positive number!"));
+            return;
+        }
+        
+        ServerPlayer target = findOnlinePlayer(player, args[0]);
+        if (target == null) {
+            player.sendSystemMessage(Component.literal("§cPlayer not found online: " + args[0]));
+            return;
+        }
+        
+        economy.addFunds(target.getUUID(), amount);
+        player.sendSystemMessage(
+            Component.literal(String.format("§aGave §e$%.0f §ato §f%s", amount, target.getName().getString())));
+        if (!target.getUUID().equals(player.getUUID())) {
+            target.sendSystemMessage(
+                Component.literal(String.format("§aYou received §e$%.0f", amount)));
+        }
     }
     
     /**
@@ -224,7 +298,7 @@ public class EconomyCommands {
      */
     private static void boostCommand(ServerPlayer player, String[] args) {
         // Admin only
-        if (player.createCommandSourceStack().permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_ADMIN)) {
+        if (isAdmin(player)) {
             player.sendSystemMessage(Component.literal("§eEconomy boost commands coming soon!"));
         } else {
             player.sendSystemMessage(Component.literal("§cYou don't have permission for this!"));
@@ -242,5 +316,8 @@ public class EconomyCommands {
         player.sendSystemMessage(Component.literal("§f/economy profile§7 - View your job profile"));
         player.sendSystemMessage(Component.literal("§f/economy top§7 - View top earners"));
         player.sendSystemMessage(Component.literal("§f/economy market§7 - View economy status"));
+        if (isAdmin(player)) {
+            player.sendSystemMessage(Component.literal("§f/economy give <player> <amount>§7 - (admin) Give emeralds"));
+        }
     }
 }

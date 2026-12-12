@@ -160,6 +160,32 @@ public class EconomySystem {
     }
     
     /**
+     * Move money from one player to another. Returns false (and changes nothing)
+     * if the sender can't afford it.
+     */
+    public boolean transfer(UUID from, UUID to, double amount) {
+        if (amount <= 0 || from.equals(to)) return false;
+        if (!withdrawFunds(from, amount)) return false;
+        addFunds(to, amount);
+        return true;
+    }
+    
+    /**
+     * Copy of all balances (used for saving)
+     */
+    public Map<UUID, Double> snapshotBalances() {
+        return new HashMap<>(playerBalances);
+    }
+    
+    /**
+     * Replace all balances (used when loading a save)
+     */
+    public void restoreBalances(Map<UUID, Double> balances) {
+        playerBalances.clear();
+        playerBalances.putAll(balances);
+    }
+    
+    /**
      * Get player job profile
      */
     public PlayerJobProfile getJobProfile(UUID playerUUID) {
