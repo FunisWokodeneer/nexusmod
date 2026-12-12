@@ -7,8 +7,6 @@ import com.nexus.server.progression.ProgressionManager;
 import com.nexus.server.features.PlaystyleSystem;
 import com.nexus.server.features.CommunityGoals;
 import com.nexus.server.geyser.GeyserIntegration;
-import com.nexus.server.whitelist.WhitelistManager;
-import com.nexus.server.economy.EconomySystem;
 import com.nexus.server.util.NexusUtils;
 
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -43,30 +41,6 @@ public class NexusCommands {
 					)
 					.then(Commands.literal("crossplatform")
 						.executes(ctx -> executeCrossPlatform(ctx.getSource()))
-					)
-					.then(Commands.literal("whitelist")
-						.then(Commands.literal("add")
-							.then(Commands.argument("player", StringArgumentType.string())
-								.executes(ctx -> executeWhitelistAdd(ctx.getSource(), StringArgumentType.getString(ctx, "player")))
-							)
-						)
-						.then(Commands.literal("remove")
-							.then(Commands.argument("player", StringArgumentType.string())
-								.executes(ctx -> executeWhitelistRemove(ctx.getSource(), StringArgumentType.getString(ctx, "player")))
-							)
-						)
-						.then(Commands.literal("list")
-							.executes(ctx -> executeWhitelistList(ctx.getSource()))
-						)
-						.then(Commands.literal("enable")
-							.executes(ctx -> executeWhitelistEnable(ctx.getSource()))
-						)
-						.then(Commands.literal("disable")
-							.executes(ctx -> executeWhitelistDisable(ctx.getSource()))
-						)
-						.then(Commands.literal("status")
-							.executes(ctx -> executeWhitelistStatus(ctx.getSource()))
-						)
 					)
 					.then(Commands.literal("info")
 						.executes(ctx -> executeInfo(ctx.getSource()))
@@ -117,8 +91,15 @@ public class NexusCommands {
 					)
 					.then(Commands.literal("pay")
 						.then(Commands.argument("player", StringArgumentType.string())
-							.then(Commands.argument("amount", DoubleArgumentType.doubleArg())
+							.then(Commands.argument("amount", DoubleArgumentType.doubleArg(0.01))
 								.executes(ctx -> handleEconomyCommand(ctx.getSource(), new String[]{"pay", StringArgumentType.getString(ctx, "player"), String.valueOf(DoubleArgumentType.getDouble(ctx, "amount"))}))
+							)
+						)
+					)
+					.then(Commands.literal("give")
+						.then(Commands.argument("player", StringArgumentType.string())
+							.then(Commands.argument("amount", DoubleArgumentType.doubleArg(0.01))
+								.executes(ctx -> handleEconomyCommand(ctx.getSource(), new String[]{"give", StringArgumentType.getString(ctx, "player"), String.valueOf(DoubleArgumentType.getDouble(ctx, "amount"))}))
 							)
 						)
 					)
@@ -217,91 +198,9 @@ public class NexusCommands {
 		return 1;
 	}
 
-	private static int executeWhitelistAdd(CommandSourceStack source, String playerName) {
-		if (!source.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_ADMIN)) {
-			source.sendFailure(Component.literal("You need admin permissions to use this command"));
-			return 0;
-		}
-
-		WhitelistManager manager = WhitelistManager.getInstance();
-		manager.addPlayerByName(playerName);
-		source.sendSuccess(() -> NexusUtils.createSuccessMessage(
-			playerName + " added to whitelist!"
-		), true);
-		return 1;
-	}
-
-	private static int executeWhitelistRemove(CommandSourceStack source, String playerName) {
-		if (!source.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_ADMIN)) {
-			source.sendFailure(Component.literal("You need admin permissions to use this command"));
-			return 0;
-		}
-
-		WhitelistManager manager = WhitelistManager.getInstance();
-		manager.removePlayerByName(playerName);
-		source.sendSuccess(() -> NexusUtils.createSuccessMessage(
-			playerName + " removed from whitelist!"
-		), true);
-		return 1;
-	}
-
-	private static int executeWhitelistList(CommandSourceStack source) {
-		WhitelistManager manager = WhitelistManager.getInstance();
-		int size = manager.getWhitelistSize();
-		source.sendSuccess(() -> NexusUtils.createServerMessage(
-			"🔐 Whitelisted Players (" + size + "):"
-		), false);
-
-		for (String name : manager.getWhitelistedNames()) {
-			source.sendSuccess(() -> Component.literal("  • " + name), false);
-		}
-
-		return 1;
-	}
-
-	private static int executeWhitelistEnable(CommandSourceStack source) {
-		if (!source.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_ADMIN)) {
-			source.sendFailure(Component.literal("You need admin permissions to use this command"));
-			return 0;
-		}
-
-		WhitelistManager manager = WhitelistManager.getInstance();
-		manager.setWhitelistEnabled(true);
-		source.sendSuccess(() -> NexusUtils.createSuccessMessage(
-			"Whitelist ENABLED - Only whitelisted players can join"
-		), true);
-		return 1;
-	}
-
-	private static int executeWhitelistDisable(CommandSourceStack source) {
-		if (!source.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_ADMIN)) {
-			source.sendFailure(Component.literal("You need admin permissions to use this command"));
-			return 0;
-		}
-
-		WhitelistManager manager = WhitelistManager.getInstance();
-		manager.setWhitelistEnabled(false);
-		source.sendSuccess(() -> NexusUtils.createSuccessMessage(
-			"Whitelist DISABLED - All players can join"
-		), true);
-		return 1;
-	}
-
-	private static int executeWhitelistStatus(CommandSourceStack source) {
-		WhitelistManager manager = WhitelistManager.getInstance();
-		boolean enabled = manager.isWhitelistEnabled();
-		int size = manager.getWhitelistSize();
-
-		String status = enabled ? "🔐 ENABLED" : "🌍 DISABLED";
-		source.sendSuccess(() -> NexusUtils.createServerMessage(
-			"Whitelist Status: " + status + " (" + size + " players)"
-		), false);
-		return 1;
-	}
-
 	private static int executeInfo(CommandSourceStack source) {
 		source.sendSuccess(() -> NexusUtils.createServerMessage(
-			"Nexus Server v1.0.0 - Have Fun Together! 🎮"
+			"Nexus Server v1.1.0 - Have Fun Together! 🎮"
 		), false);
 		return 1;
 	}
