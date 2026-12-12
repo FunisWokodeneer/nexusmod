@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "nexus",
+  "version": "${version}",
+  "name": "Nexus Server",
+  "description": "A fun, community-focused Minecraft server with cross-platform support. Perfect for friends who want to build, explore, and have memorable moments together.",
+  "authors": [
+    "Joshua & Friends"
+  ],
+  "contact": {
+    "homepage": "",
+    "sources": ""
+  },
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.nexus.server.NexusServer"
+    ],
+    "server": [
+      "com.nexus.server.NexusServerEntrypoint"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.4",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

@@ -1,0 +1,33 @@
+# Gradle
+.gradle/
+build/
+out/
+dist/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Project
+*.jar
+*.war
+*.ear
+*.zip
+*.tar.gz
+
+# Local properties
+local.properties
+gradle.properties.local

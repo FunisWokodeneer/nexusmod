@@ -1,0 +1,29 @@
+# Geyser Configuration for Nexus Server
+# This is a template configuration for Geyser-Spigot
+# Place this in: plugins/Geyser-Spigot/config.yml
+
+bedrock:
+  # Port for Bedrock Edition players
+  port: 19132
+  
+  # Server name shown to Bedrock players
+  motd1: "Nexus Server"
+  motd2: "Have Fun With Friends!"
+  
+  # Maximum players
+  max-players: 100
+
+remote:
+  # Connect to Java server on localhost
+  port: 25565
+  address: localhost
+  
+  # Authentication type
+  auth-type: online
+
+network:
+  # Number of connection threads
+  threads: 8
+
+# When this config loads, Bedrock players can connect!
+# They will play on the same world as Java players.

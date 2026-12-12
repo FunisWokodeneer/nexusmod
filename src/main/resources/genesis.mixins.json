@@ -1,0 +1,12 @@
+{
+  "config_version": 1,
+  "package": "com.nexus.server.mixin",
+  "enviroment": "server",
+  "mixins": [
+  ],
+  "server": [
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
