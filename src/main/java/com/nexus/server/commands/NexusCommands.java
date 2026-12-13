@@ -13,12 +13,18 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.permissions.Permissions;
 
 /**
  * Registers custom Nexus Server commands.
- * Handles player progression queries, stats, events, and server management.
+ * Commands that create money or things for free are admin-only (server operators).
  */
 public class NexusCommands {
+
+	/** True for server operators (and the console). Used to hide and block admin commands. */
+	private static boolean isAdmin(CommandSourceStack source) {
+		return source.permissions().hasPermission(Permissions.COMMANDS_ADMIN);
+	}
 
 	public static void registerCommands() {
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
@@ -47,7 +53,9 @@ public class NexusCommands {
 					)
 					.then(Commands.literal("train")
 						.executes(ctx -> executeTrainHelp(ctx.getSource()))
+						// Admin only: spawning a train is free
 						.then(Commands.literal("spawn")
+							.requires(NexusCommands::isAdmin)
 							.then(Commands.argument("type", StringArgumentType.string())
 								.executes(ctx -> handleTrainCommand(ctx.getSource(), new String[]{"spawn", StringArgumentType.getString(ctx, "type")}))
 							)
@@ -96,7 +104,9 @@ public class NexusCommands {
 							)
 						)
 					)
+					// Admin only: creates money out of thin air
 					.then(Commands.literal("give")
+						.requires(NexusCommands::isAdmin)
 						.then(Commands.argument("player", StringArgumentType.string())
 							.then(Commands.argument("amount", DoubleArgumentType.doubleArg(0.01))
 								.executes(ctx -> handleEconomyCommand(ctx.getSource(), new String[]{"give", StringArgumentType.getString(ctx, "player"), String.valueOf(DoubleArgumentType.getDouble(ctx, "amount"))}))
@@ -200,7 +210,7 @@ public class NexusCommands {
 
 	private static int executeInfo(CommandSourceStack source) {
 		source.sendSuccess(() -> NexusUtils.createServerMessage(
-			"Nexus Server v1.1.0 - Have Fun Together! 🎮"
+			"Nexus Server v1.2.0 - Have Fun Together! 🎮"
 		), false);
 		return 1;
 	}
@@ -209,7 +219,9 @@ public class NexusCommands {
 		source.sendSuccess(() -> NexusUtils.createServerMessage(
 			"🚂 Train System Commands:"
 		), false);
-		source.sendSuccess(() -> Component.literal("§f/nexus train spawn <type>§7 - Spawn a train"), false);
+		if (isAdmin(source)) {
+			source.sendSuccess(() -> Component.literal("§f/nexus train spawn <type>§7 - (admin) Spawn a train"), false);
+		}
 		source.sendSuccess(() -> Component.literal("§f/nexus train list§7 - List all active trains"), false);
 		source.sendSuccess(() -> Component.literal("§f/nexus train info <uuid>§7 - Get train info"), false);
 		source.sendSuccess(() -> Component.literal("§f/nexus train ride <uuid>§7 - Board a passenger train"), false);
