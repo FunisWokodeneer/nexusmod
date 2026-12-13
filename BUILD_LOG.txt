@@ -13,30 +13,10 @@ Fabric Loom: 1.17.21
       (actual and formal argument lists differ in length)
     method ServerPlayer.drop(boolean) is not applicable
       (actual and formal argument lists differ in length)
-/home/runner/work/nexusmod/nexusmod/src/main/java/com/nexus/server/phone/PhoneUI.java:34: error: cannot find symbol
-			return BedrockPhoneUI.isBedrockPlayer(id);
-			       ^
-  symbol:   variable BedrockPhoneUI
-  location: class PhoneUI
-/home/runner/work/nexusmod/nexusmod/src/main/java/com/nexus/server/phone/PhoneUI.java:43: error: cannot find symbol
-				BedrockPhoneUI.openHome(p);
-				^
-  symbol:   variable BedrockPhoneUI
-  location: class PhoneUI
-/home/runner/work/nexusmod/nexusmod/src/main/java/com/nexus/server/phone/PhoneUI.java:55: error: cannot find symbol
-				BedrockPhoneUI.openApp(p, appId);
-				^
-  symbol:   variable BedrockPhoneUI
-  location: class PhoneUI
-/home/runner/work/nexusmod/nexusmod/src/main/java/com/nexus/server/phone/PhoneUI.java:67: error: cannot find symbol
-				BedrockPhoneUI.incomingCall(callee, callerName);
-				^
-  symbol:   variable BedrockPhoneUI
-  location: class PhoneUI
-5 errors
+1 error
 
 > Task :compileJava FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797096496164.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797138326555.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/nexusmod/nexusmod/build/reports/problems/problems-report.html
 
@@ -52,31 +32,11 @@ Execution failed for task ':compileJava' (registered by plugin class 'org.gradle
         (actual and formal argument lists differ in length)
       method ServerPlayer.drop(boolean) is not applicable
         (actual and formal argument lists differ in length)
-  /home/runner/work/nexusmod/nexusmod/src/main/java/com/nexus/server/phone/PhoneUI.java:34: error: cannot find symbol
-  			return BedrockPhoneUI.isBedrockPlayer(id);
-  			       ^
-    symbol:   variable BedrockPhoneUI
-    location: class PhoneUI
-  /home/runner/work/nexusmod/nexusmod/src/main/java/com/nexus/server/phone/PhoneUI.java:43: error: cannot find symbol
-  				BedrockPhoneUI.openHome(p);
-  				^
-    symbol:   variable BedrockPhoneUI
-    location: class PhoneUI
-  /home/runner/work/nexusmod/nexusmod/src/main/java/com/nexus/server/phone/PhoneUI.java:55: error: cannot find symbol
-  				BedrockPhoneUI.openApp(p, appId);
-  				^
-    symbol:   variable BedrockPhoneUI
-    location: class PhoneUI
-  /home/runner/work/nexusmod/nexusmod/src/main/java/com/nexus/server/phone/PhoneUI.java:67: error: cannot find symbol
-  				BedrockPhoneUI.incomingCall(callee, callerName);
-  				^
-    symbol:   variable BedrockPhoneUI
-    location: class PhoneUI
-  5 errors
+  1 error
 
 * Try:
 > Check your code and dependencies to fix the compilation error(s)
 > Run with --scan to get full insights from a Build Scan (powered by Develocity).
 
-BUILD FAILED in 28s
+BUILD FAILED in 22s
 1 actionable task: 1 executed
