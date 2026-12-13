@@ -4,8 +4,10 @@ import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
@@ -34,7 +36,9 @@ public class PhoneItem {
 	public static void give(ServerPlayer player) {
 		ItemStack phone = create();
 		if (!player.getInventory().add(phone)) {
-			player.drop(phone, false);
+			// Inventory full: drop the phone at the player's feet
+			ServerLevel level = (ServerLevel) player.level();
+			level.addFreshEntity(new ItemEntity(level, player.getX(), player.getY(), player.getZ(), phone));
 		}
 		PhoneService.tell(player, "§aHere's your Nexus Phone. Right-click it to open it.");
 	}
