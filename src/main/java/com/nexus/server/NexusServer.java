@@ -4,6 +4,7 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import com.nexus.server.blocks.NexusBlocks;
 import com.nexus.server.commands.PhoneCommands;
 import com.nexus.server.economy.EconomyStorage;
 import com.nexus.server.geyser.GeyserIntegration;
@@ -28,6 +29,9 @@ public class NexusServer implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		LOGGER.info("🎮 Nexus Server initializing...");
+		
+		// Custom blocks and items must be registered first
+		NexusBlocks.register();
 		
 		// Register server lifecycle events
 		ServerLifecycleEvents.SERVER_STARTING.register(server -> {
