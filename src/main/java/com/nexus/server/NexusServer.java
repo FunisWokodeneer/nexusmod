@@ -3,9 +3,16 @@ package com.nexus.server;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import com.nexus.server.commands.PhoneCommands;
 import com.nexus.server.economy.EconomyStorage;
 import com.nexus.server.geyser.GeyserIntegration;
+import com.nexus.server.phone.CallManager;
+import com.nexus.server.phone.PhoneData;
+import com.nexus.server.phone.PhoneItem;
+import com.nexus.server.phone.PhoneService;
 import com.nexus.server.trains.TrainSystem;
+import net.minecraft.server.level.ServerPlayer;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,7 +30,10 @@ public class NexusServer implements ModInitializer {
 		LOGGER.info("🎮 Nexus Server initializing...");
 		
 		// Register server lifecycle events
-		ServerLifecycleEvents.SERVER_STARTING.register(server -> EconomyStorage.load());
+		ServerLifecycleEvents.SERVER_STARTING.register(server -> {
+			EconomyStorage.load();
+			PhoneData.get().load();
+		});
 		
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
 			LOGGER.info("🎊 Nexus Server started! Ready for friends to join!");
@@ -31,14 +41,31 @@ public class NexusServer implements ModInitializer {
 		
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			EconomyStorage.save();
+			PhoneData.get().save();
 			LOGGER.info("👋 Nexus Server shutting down...");
 		});
+		
+		// Phone: remember players (contact list), welcome new players, end calls on disconnect
+		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+			ServerPlayer player = handler.getPlayer();
+			String name = player.getName().getString();
+			boolean firstJoin = !PhoneData.get().knownNames().contains(name);
+			PhoneData.get().rememberPlayer(player.getUUID(), name);
+			if (firstJoin) {
+				PhoneItem.give(player);
+			}
+			PhoneService.notifyUnread(player);
+		});
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) ->
+			CallManager.get().handleDisconnect(handler.getPlayer().getUUID(), server));
 		
 		// Initialize core systems
 		NexusRegistry.registerItems();
 		NexusRegistry.registerBlocks();
 		NexusRegistry.registerEvents();
 		com.nexus.server.commands.NexusCommands.registerCommands();
+		PhoneCommands.register();
+		PhoneItem.register();
 		
 		// Initialize Train System
 		TrainSystem.getInstance();
@@ -47,10 +74,13 @@ public class NexusServer implements ModInitializer {
 				TrainSystem.getInstance().tick(server.overworld());
 			}
 			
+			CallManager.get().tick(server);
+			
 			autosaveCounter++;
 			if (autosaveCounter >= AUTOSAVE_INTERVAL_TICKS) {
 				autosaveCounter = 0;
 				EconomyStorage.save();
+				PhoneData.get().save();
 			}
 		});
 		
