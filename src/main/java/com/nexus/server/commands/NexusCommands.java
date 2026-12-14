@@ -12,6 +12,7 @@ import com.nexus.server.util.NexusUtils;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.permissions.Permissions;
 
@@ -97,19 +98,20 @@ public class NexusCommands {
 					.then(Commands.literal("market")
 						.executes(ctx -> handleEconomyCommand(ctx.getSource(), new String[]{"market"}))
 					)
+					// The player argument auto-completes online names and understands @s
 					.then(Commands.literal("pay")
-						.then(Commands.argument("player", StringArgumentType.string())
+						.then(Commands.argument("player", EntityArgument.player())
 							.then(Commands.argument("amount", DoubleArgumentType.doubleArg(0.01))
-								.executes(ctx -> handleEconomyCommand(ctx.getSource(), new String[]{"pay", StringArgumentType.getString(ctx, "player"), String.valueOf(DoubleArgumentType.getDouble(ctx, "amount"))}))
+								.executes(ctx -> handleEconomyCommand(ctx.getSource(), new String[]{"pay", EntityArgument.getPlayer(ctx, "player").getName().getString(), String.valueOf(DoubleArgumentType.getDouble(ctx, "amount"))}))
 							)
 						)
 					)
 					// Admin only: creates money out of thin air
 					.then(Commands.literal("give")
 						.requires(NexusCommands::isAdmin)
-						.then(Commands.argument("player", StringArgumentType.string())
+						.then(Commands.argument("player", EntityArgument.player())
 							.then(Commands.argument("amount", DoubleArgumentType.doubleArg(0.01))
-								.executes(ctx -> handleEconomyCommand(ctx.getSource(), new String[]{"give", StringArgumentType.getString(ctx, "player"), String.valueOf(DoubleArgumentType.getDouble(ctx, "amount"))}))
+								.executes(ctx -> handleEconomyCommand(ctx.getSource(), new String[]{"give", EntityArgument.getPlayer(ctx, "player").getName().getString(), String.valueOf(DoubleArgumentType.getDouble(ctx, "amount"))}))
 							)
 						)
 					)

@@ -2,7 +2,6 @@ package com.nexus.server.phone;
 
 import com.nexus.server.economy.Business;
 import com.nexus.server.economy.BusinessManager;
-import com.nexus.server.economy.EconomySystem;
 import com.nexus.server.infrastructure.EmergencyServices;
 import com.nexus.server.trains.PassengerTrain;
 import com.nexus.server.trains.Train;
@@ -22,9 +21,13 @@ import java.util.UUID;
  */
 public class JavaPhoneUI {
 
-	private static MutableComponent btn(String label, String command) {
+	private static MutableComponent btn(String label, String command, ChatFormatting color) {
 		return Component.literal("[" + label + "]")
-			.withStyle(s -> s.withColor(ChatFormatting.AQUA).withClickEvent(new ClickEvent.RunCommand(command)));
+			.withStyle(s -> s.withColor(color).withClickEvent(new ClickEvent.RunCommand(command)));
+	}
+
+	private static MutableComponent btn(String label, String command) {
+		return btn(label, command, ChatFormatting.AQUA);
 	}
 
 	private static MutableComponent suggest(String label, String command) {
@@ -40,17 +43,35 @@ public class JavaPhoneUI {
 		p.sendSystemMessage(line);
 	}
 
+	/** A row of buttons inside the phone's frame. */
+	private static void boxRow(ServerPlayer p, MutableComponent... parts) {
+		MutableComponent line = Component.literal("§8║ ");
+		for (MutableComponent part : parts) {
+			line.append(part).append(Component.literal(" "));
+		}
+		p.sendSystemMessage(line);
+	}
+
 	private static void header(ServerPlayer p, String title) {
 		PhoneService.tell(p, "§b===== " + title + " =====");
 	}
 
 	public static void openHome(ServerPlayer p) {
 		int unread = PhoneData.get().unread(p.getUUID());
-		header(p, "Nexus Phone");
-		row(p, btn("Messages" + (unread > 0 ? " (" + unread + ")" : ""), "phone app messages"),
-			btn("Phone", "phone app calls"), btn("Contacts", "phone app contacts"));
-		row(p, btn("911", "phone app 911"), btn("Banking", "phone app banking"), btn("GPS", "phone app gps"));
-		row(p, btn("Trains", "phone app trains"), btn("Business", "phone app business"));
+		String note = PhoneStyle.notification(p);
+
+		PhoneService.tell(p, "§8╔═══════════════════════╗");
+		PhoneService.tell(p, "§8║ " + PhoneStyle.statusLine(p));
+		if (!note.isEmpty()) {
+			PhoneService.tell(p, "§8║ " + note);
+		}
+		PhoneService.tell(p, "§8╠═══════════════════════╣");
+		boxRow(p, btn("Phone" + (PhoneStyle.hasIncomingCall(p) ? " (!)" : ""), "phone app calls"),
+			btn("Messages" + (unread > 0 ? " (" + unread + ")" : ""), "phone app messages"),
+			btn("Contacts", "phone app contacts"));
+		boxRow(p, btn("Banking", "phone app banking"), btn("GPS", "phone app gps"), btn("Trains", "phone app trains"));
+		boxRow(p, btn("Business", "phone app business"), btn("911", "phone app 911", ChatFormatting.RED));
+		PhoneService.tell(p, "§8╚═══════════════════════╝");
 	}
 
 	public static void openApp(ServerPlayer p, String appId) {

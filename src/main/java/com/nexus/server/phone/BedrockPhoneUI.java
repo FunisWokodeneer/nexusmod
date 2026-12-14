@@ -9,6 +9,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import org.geysermc.cumulus.form.CustomForm;
 import org.geysermc.cumulus.form.SimpleForm;
+import org.geysermc.cumulus.util.FormImage;
 import org.geysermc.geyser.api.GeyserApi;
 
 import java.util.List;
@@ -49,13 +50,24 @@ public class BedrockPhoneUI {
 
 	public static void openHome(ServerPlayer p) {
 		int unread = PhoneData.get().unread(p.getUUID());
-		String[] ids = {"messages", "calls", "contacts", "911", "banking", "gps", "trains", "business"};
-		String[] labels = {"Messages" + (unread > 0 ? " (" + unread + " new)" : ""), "Phone", "Contacts",
-			"911 Emergency", "Banking", "GPS", "Trains", "Business"};
+		String note = PhoneStyle.notification(p);
 
-		SimpleForm.Builder form = SimpleForm.builder().title("Nexus Phone").content("Choose an app");
-		for (String label : labels) {
-			form.button(label);
+		// Order like a real phone: calls and texts first, emergency last
+		String[] ids = {"calls", "messages", "contacts", "banking", "gps", "trains", "business", "911"};
+		String[] labels = {
+			"Phone" + (PhoneStyle.hasIncomingCall(p) ? " (incoming call!)" : ""),
+			"Messages" + (unread > 0 ? " (" + unread + " new)" : ""),
+			"Contacts", "Banking", "GPS", "Trains", "Business", "§c§l911 Emergency"};
+		String[] icons = {
+			"textures/items/clock_item", "textures/items/book_writable", "textures/items/name_tag",
+			"textures/items/emerald", "textures/items/compass_item", "textures/items/minecart_normal",
+			"textures/items/gold_ingot", "textures/items/redstone_dust"};
+
+		String content = PhoneStyle.statusLine(p) + (note.isEmpty() ? "" : "\n" + note);
+
+		SimpleForm.Builder form = SimpleForm.builder().title("Nexus Phone").content(content);
+		for (int i = 0; i < labels.length; i++) {
+			form.button(labels[i], FormImage.Type.PATH, icons[i]);
 		}
 		form.validResultHandler(r -> {
 			int i = r.clickedButtonId();
