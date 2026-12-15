@@ -6,12 +6,15 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import com.nexus.server.blocks.NexusBlocks;
 import com.nexus.server.commands.PhoneCommands;
+import com.nexus.server.commands.TrackNetworkCommands;
 import com.nexus.server.economy.EconomyStorage;
 import com.nexus.server.geyser.GeyserIntegration;
 import com.nexus.server.phone.CallManager;
 import com.nexus.server.phone.PhoneData;
 import com.nexus.server.phone.PhoneItem;
 import com.nexus.server.phone.PhoneService;
+import com.nexus.server.tracks.TrackLinker;
+import com.nexus.server.tracks.TrackNetwork;
 import com.nexus.server.trains.TrainSystem;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -37,6 +40,7 @@ public class NexusServer implements ModInitializer {
 		ServerLifecycleEvents.SERVER_STARTING.register(server -> {
 			EconomyStorage.load();
 			PhoneData.get().load();
+			TrackNetwork.get().load();
 		});
 		
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
@@ -46,6 +50,7 @@ public class NexusServer implements ModInitializer {
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			EconomyStorage.save();
 			PhoneData.get().save();
+			TrackNetwork.get().save();
 			LOGGER.info("👋 Nexus Server shutting down...");
 		});
 		
@@ -70,6 +75,8 @@ public class NexusServer implements ModInitializer {
 		com.nexus.server.commands.NexusCommands.registerCommands();
 		PhoneCommands.register();
 		PhoneItem.register();
+		TrackNetworkCommands.register();
+		TrackLinker.register();
 		
 		// Initialize Train System
 		TrainSystem.getInstance();
@@ -79,12 +86,14 @@ public class NexusServer implements ModInitializer {
 			}
 			
 			CallManager.get().tick(server);
+			TrackLinker.tick(server);
 			
 			autosaveCounter++;
 			if (autosaveCounter >= AUTOSAVE_INTERVAL_TICKS) {
 				autosaveCounter = 0;
 				EconomyStorage.save();
 				PhoneData.get().save();
+				TrackNetwork.get().save();
 			}
 		});
 		
