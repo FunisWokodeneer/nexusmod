@@ -5,7 +5,6 @@ import com.nexus.server.phone.PhoneService;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -18,14 +17,15 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
 /**
  * How players join track pieces together (like Create):
- * hold a Nexus Track item, SNEAK and right-click one end of a placed track block to pick it,
- * then sneak and right-click one end of another track block to connect them.
- * Admin only for now.
+ * hold a Nexus Track item, SNEAK and right-click one end of a placed straight track block to pick it,
+ * then sneak and right-click one end of another straight track block to connect them.
+ * The track tool then lays blocks along the curve. Admin only for now.
  */
 public class TrackLinker {
 	private static final Map<UUID, TrackEnd> selected = new HashMap<>();
@@ -50,13 +50,19 @@ public class TrackLinker {
 			return InteractionResult.SUCCESS;
 		});
 
-		// Breaking a track block removes the connections that used it
+		// Breaking a track block (an end or a laid piece) removes the whole connection and its blocks
 		PlayerBlockBreakEvents.AFTER.register((world, player, pos, state, blockEntity) -> {
-			if (state.is(NexusBlocks.TRACK)) {
-				int removed = TrackNetwork.get().removeAtBlock(pos.getX(), pos.getY(), pos.getZ());
-				if (removed > 0 && player instanceof ServerPlayer sp) {
-					PhoneService.tell(sp, "§eRemoved " + removed + " track connection" + (removed == 1 ? "" : "s") + ".");
-				}
+			if (!state.is(NexusBlocks.TRACK) || !(world instanceof ServerLevel level)) {
+				return;
+			}
+			List<TrackNetwork.Connection> removed = TrackNetwork.get().removeAtBlock(pos.getX(), pos.getY(), pos.getZ());
+			int blocks = 0;
+			for (TrackNetwork.Connection c : removed) {
+				blocks += TrackStamper.unstamp(level, c);
+			}
+			if (!removed.isEmpty() && player instanceof ServerPlayer sp) {
+				PhoneService.tell(sp, "§eRemoved " + removed.size() + " track connection" + (removed.size() == 1 ? "" : "s")
+					+ " and " + blocks + " laid block" + (blocks == 1 ? "" : "s") + ".");
 			}
 		});
 	}
@@ -73,13 +79,18 @@ public class TrackLinker {
 
 		BlockPos pos = hit.getBlockPos();
 		BlockState state = level.getBlockState(pos);
-		Direction.Axis axis = state.getValue(NexusBlocks.AXIS);
+		int angle = state.getValue(NexusBlocks.ANGLE);
+		if (angle != 0 && angle != 4) {
+			PhoneService.tell(p, "§cOnly straight track blocks can be connected. That one is part of a curve.");
+			return;
+		}
+		boolean eastWest = angle == 4;
 
 		// Which end did the player click? The half of the block they pointed at.
 		Vec3 loc = hit.getLocation();
 		int dx = 0;
 		int dz = 0;
-		if (axis == Direction.Axis.X) {
+		if (eastWest) {
 			dx = (loc.x - (pos.getX() + 0.5)) < 0 ? -1 : 1;
 		} else {
 			dz = (loc.z - (pos.getZ() + 0.5)) < 0 ? -1 : 1;
@@ -121,8 +132,14 @@ public class TrackLinker {
 
 		TrackNetwork.Connection c = net.add(first, end);
 		selected.remove(p.getUUID());
-		PhoneService.tell(p, String.format("§aConnected! Track #%d: %.1f blocks long, tightest turn %s blocks. "
-			+ "Use /track show to see the path.", c.id, c.curve.length, c.curve.radiusText()));
+		TrackStamper.Result r = TrackStamper.stamp(level, c);
+
+		String blockedNote = r.blocked > 0
+			? String.format(" §e%d spot%s had other blocks in the way: clear them, then run /track restamp %d.",
+				r.blocked, r.blocked == 1 ? "" : "s", c.id)
+			: "";
+		PhoneService.tell(p, String.format("§aConnected! Track #%d: %.1f blocks long, tightest turn %s blocks. Laid %d track blocks.%s",
+			c.id, c.curve.length, c.curve.radiusText(), r.placed, blockedNote));
 	}
 
 	// ---------- path preview ----------

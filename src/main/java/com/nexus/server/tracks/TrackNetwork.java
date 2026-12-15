@@ -14,6 +14,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 
 /**
@@ -37,15 +38,36 @@ public class TrackNetwork {
 		public int id;
 		public TrackEnd a;
 		public TrackEnd b;
+		/** Blocks the track tool laid along this curve, as {x, y, z} */
+		public List<int[]> placed = new ArrayList<>();
 		public transient TrackCurve curve;
+		public transient TrackPath path;
 
 		public void rebuild() {
+			if (placed == null) {
+				placed = new ArrayList<>();
+			}
 			curve = TrackCurve.compute(a, b);
+			path = new TrackPath(curve.points);
+		}
+
+		/** True if this block is one of the two end blocks or a block laid along the curve. */
+		public boolean touches(int x, int y, int z) {
+			if ((a.x == x && a.y == y && a.z == z) || (b.x == x && b.y == y && b.z == z)) {
+				return true;
+			}
+			for (int[] p : placed) {
+				if (p[0] == x && p[1] == y && p[2] == z) {
+					return true;
+				}
+			}
+			return false;
 		}
 	}
 
 	private static class Saved {
 		int nextId = 1;
+		boolean flipped = false;
 		List<Connection> connections = new ArrayList<>();
 	}
 
@@ -55,8 +77,29 @@ public class TrackNetwork {
 		return FabricLoader.getInstance().getConfigDir().resolve("nexus").resolve("tracks.json");
 	}
 
+	/**
+	 * Whether the diagonal pieces are mirrored. If the test pieces (/track testpieces)
+	 * turn the wrong way round, an admin runs /track flip once to correct curves.
+	 */
+	public boolean isFlipped() {
+		return data.flipped;
+	}
+
+	public void setFlipped(boolean flipped) {
+		data.flipped = flipped;
+	}
+
 	public List<Connection> all() {
 		return new ArrayList<>(data.connections);
+	}
+
+	public Connection byId(int id) {
+		for (Connection c : data.connections) {
+			if (c.id == id) {
+				return c;
+			}
+		}
+		return null;
 	}
 
 	public Connection connectionAt(TrackEnd end) {
@@ -103,16 +146,27 @@ public class TrackNetwork {
 		return c;
 	}
 
-	public boolean remove(int id) {
-		return data.connections.removeIf(c -> c.id == id);
+	/** Removes a connection from the list and returns it (so its blocks can be cleaned up), or null. */
+	public Connection removeById(int id) {
+		Connection c = byId(id);
+		if (c != null) {
+			data.connections.remove(c);
+		}
+		return c;
 	}
 
-	/** Removes every connection that touches this block. Returns how many were removed. */
-	public int removeAtBlock(int x, int y, int z) {
-		int before = data.connections.size();
-		data.connections.removeIf(c ->
-			(c.a.x == x && c.a.y == y && c.a.z == z) || (c.b.x == x && c.b.y == y && c.b.z == z));
-		return before - data.connections.size();
+	/** Removes every connection that uses this block and returns them. */
+	public List<Connection> removeAtBlock(int x, int y, int z) {
+		List<Connection> removed = new ArrayList<>();
+		Iterator<Connection> it = data.connections.iterator();
+		while (it.hasNext()) {
+			Connection c = it.next();
+			if (c.touches(x, y, z)) {
+				removed.add(c);
+				it.remove();
+			}
+		}
+		return removed;
 	}
 
 	public void load() {
