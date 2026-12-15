@@ -18,8 +18,7 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -36,8 +35,12 @@ public class NexusBlocks {
 	public static Block TRACK;
 	public static Item TRACK_ITEM;
 
-	/** Which way the rails run (X = east-west, Z = north-south). */
-	public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
+	/**
+	 * Direction of the rails in steps of 22.5 degrees, clockwise from north-south:
+	 * 0 = north-south, 2 = north-east, 4 = east-west, 6 = south-east, and the odd numbers in between.
+	 * Players place straight pieces (0 or 4). The others are laid by the track tool along curves.
+	 */
+	public static final IntegerProperty ANGLE = IntegerProperty.create("angle", 0, 7);
 
 	/** Railway track: gravel bed, wooden ties and two iron rails, 3/16 of a block high. */
 	public static class TrackBlock extends Block {
@@ -45,18 +48,19 @@ public class NexusBlocks {
 
 		public TrackBlock(BlockBehaviour.Properties properties) {
 			super(properties);
-			registerDefaultState(stateDefinition.any().setValue(AXIS, Direction.Axis.Z));
+			registerDefaultState(stateDefinition.any().setValue(ANGLE, 0));
 		}
 
 		@Override
 		protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-			builder.add(AXIS);
+			builder.add(ANGLE);
 		}
 
-		/** The track lines up with the way the player is facing when placing it. */
+		/** A placed track lines up with the way the player is facing (north-south or east-west). */
 		@Override
 		public BlockState getStateForPlacement(BlockPlaceContext context) {
-			return defaultBlockState().setValue(AXIS, context.getHorizontalDirection().getAxis());
+			Direction.Axis axis = context.getHorizontalDirection().getAxis();
+			return defaultBlockState().setValue(ANGLE, axis == Direction.Axis.X ? 4 : 0);
 		}
 
 		@Override

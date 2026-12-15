@@ -1,11 +1,12 @@
 {
   "variants": {
-    "axis=x": {
-      "model": "nexus:block/track",
-      "y": 90
-    },
-    "axis=z": {
-      "model": "nexus:block/track"
-    }
+    "angle=0": { "model": "nexus:block/track" },
+    "angle=1": { "model": "nexus:block/track_cw22" },
+    "angle=2": { "model": "nexus:block/track_cw45" },
+    "angle=3": { "model": "nexus:block/track_ccw22", "y": 90 },
+    "angle=4": { "model": "nexus:block/track", "y": 90 },
+    "angle=5": { "model": "nexus:block/track_cw22", "y": 90 },
+    "angle=6": { "model": "nexus:block/track_cw45", "y": 90 },
+    "angle=7": { "model": "nexus:block/track_ccw22" }
   }
 }
