@@ -44,6 +44,21 @@ public class TrackPath {
 		return pts.get(lo).lerp(pts.get(hi), t);
 	}
 
+	/**
+	 * Like positionAt, but past either end it carries on in a straight line.
+	 * (The ends of a curve always point straight out of their track block.)
+	 * Lets the back cars of a train sit properly while the front is at the very end.
+	 */
+	public Vec3 positionAtExtended(double s) {
+		if (s < 0) {
+			return pts.get(0).add(headingAt(0).scale(s));
+		}
+		if (s > length) {
+			return pts.get(pts.size() - 1).add(headingAt(length).scale(s - length));
+		}
+		return positionAt(s);
+	}
+
 	/** Direction of travel at s, smoothed over half a block each way. */
 	public Vec3 headingAt(double s) {
 		Vec3 d = positionAt(s + 0.25).subtract(positionAt(s - 0.25));
@@ -55,7 +70,7 @@ public class TrackPath {
 
 	/** Minecraft yaw (degrees) for facing along the track at s. */
 	public float yawAt(double s) {
-		Vec3 h = headingAt(s);
+		Vec3 h = headingAt(Math.max(0, Math.min(length, s)));
 		return (float) Math.toDegrees(Math.atan2(-h.x, h.z));
 	}
 }

@@ -2,6 +2,7 @@ package com.nexus.server.commands;
 
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.nexus.server.blocks.NexusBlocks;
+import com.nexus.server.tracks.TestTrain;
 import com.nexus.server.tracks.TrackLinker;
 import com.nexus.server.tracks.TrackNetwork;
 import com.nexus.server.tracks.TrackStamper;
@@ -33,6 +34,10 @@ public class TrackNetworkCommands {
 				.then(Commands.literal("show").executes(ctx -> show(ctx.getSource())))
 				.then(Commands.literal("testpieces").executes(ctx -> testPieces(ctx.getSource())))
 				.then(Commands.literal("flip").executes(ctx -> flip(ctx.getSource())))
+				.then(Commands.literal("stoptrains").executes(ctx -> stopTrains(ctx.getSource())))
+				.then(Commands.literal("testtrain")
+					.then(Commands.argument("id", IntegerArgumentType.integer(1))
+						.executes(ctx -> testTrain(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "id")))))
 				.then(Commands.literal("remove")
 					.then(Commands.argument("id", IntegerArgumentType.integer(1))
 						.executes(ctx -> remove(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "id")))))
@@ -51,6 +56,8 @@ public class TrackNetworkCommands {
 		src.sendSuccess(() -> Component.literal("§f/track restamp <id> §7- lay any missing blocks again"), false);
 		src.sendSuccess(() -> Component.literal("§f/track testpieces §7- place the 8 rail angles in a row to check them"), false);
 		src.sendSuccess(() -> Component.literal("§f/track flip §7- mirror the diagonal pieces if curves turn the wrong way"), false);
+		src.sendSuccess(() -> Component.literal("§f/track testtrain <id> §7- run a test train along a connection to judge smoothness"), false);
+		src.sendSuccess(() -> Component.literal("§f/track stoptrains §7- remove all test trains"), false);
 		return 1;
 	}
 
@@ -98,6 +105,30 @@ public class TrackNetworkCommands {
 		TrackStamper.Result r = TrackStamper.stamp(src.getServer().overworld(), c);
 		src.sendSuccess(() -> Component.literal("§aLaid " + r.placed + " blocks"
 			+ (r.blocked > 0 ? " (§e" + r.blocked + " spots still blocked§a)" : "") + "."), true);
+		return 1;
+	}
+
+	/** Runs a 3-car test train back and forth along one connection. */
+	private static int testTrain(CommandSourceStack src, int id) {
+		TrackNetwork.Connection c = TrackNetwork.get().byId(id);
+		if (c == null) {
+			src.sendFailure(Component.literal("No track connection with id " + id));
+			return 0;
+		}
+		if (TestTrain.count() >= 3) {
+			src.sendFailure(Component.literal("Too many test trains running. Use /track stoptrains first."));
+			return 0;
+		}
+		TestTrain.start(src.getServer().overworld(), c, 3);
+		src.sendSuccess(() -> Component.literal("§aTest train started on track #" + id
+			+ ". Stay within sight of the track. /track stoptrains removes it."), true);
+		return 1;
+	}
+
+	private static int stopTrains(CommandSourceStack src) {
+		int n = TestTrain.count();
+		TestTrain.stopAll();
+		src.sendSuccess(() -> Component.literal("§aRemoved " + n + " test train" + (n == 1 ? "" : "s") + "."), true);
 		return 1;
 	}
 

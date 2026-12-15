@@ -13,6 +13,7 @@ import com.nexus.server.phone.CallManager;
 import com.nexus.server.phone.PhoneData;
 import com.nexus.server.phone.PhoneItem;
 import com.nexus.server.phone.PhoneService;
+import com.nexus.server.tracks.TestTrain;
 import com.nexus.server.tracks.TrackLinker;
 import com.nexus.server.tracks.TrackNetwork;
 import com.nexus.server.trains.TrainSystem;
@@ -48,6 +49,7 @@ public class NexusServer implements ModInitializer {
 		});
 		
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+			TestTrain.stopAll();
 			EconomyStorage.save();
 			PhoneData.get().save();
 			TrackNetwork.get().save();
@@ -77,6 +79,7 @@ public class NexusServer implements ModInitializer {
 		PhoneItem.register();
 		TrackNetworkCommands.register();
 		TrackLinker.register();
+		TestTrain.register();
 		
 		// Initialize Train System
 		TrainSystem.getInstance();
@@ -87,6 +90,7 @@ public class NexusServer implements ModInitializer {
 			
 			CallManager.get().tick(server);
 			TrackLinker.tick(server);
+			TestTrain.tick();
 			
 			autosaveCounter++;
 			if (autosaveCounter >= AUTOSAVE_INTERVAL_TICKS) {
