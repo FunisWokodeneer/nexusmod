@@ -14,7 +14,10 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 
 /**
  * A test train that shuttles back and forth along one track connection so you can
@@ -25,9 +28,12 @@ import java.util.List;
  *  - speed always ramps up and down gradually, with a gentle stop at each end
  *  - every car follows the same curve, so the whole train turns smoothly
  *  - positions update every single tick
+ *
+ * If the server crashes while a test train is running, its armor stands stay behind.
+ * Remove them with: /kill @e[type=armor_stand]  (only if you have no real armor stands nearby)
  */
 public class TestTrain {
-	private static final String TAG = "nexus_train";
+	private static final Set<UUID> TRAIN_ENTITIES = new HashSet<>();
 	private static final List<TestTrain> ACTIVE = new ArrayList<>();
 
 	/** Cruising speed in blocks per second, and how quickly it speeds up / slows down. */
@@ -49,7 +55,7 @@ public class TestTrain {
 		this.connection = connection;
 	}
 
-	/** Players can't punch, steal from or break the train's armor stands. */
+	/** Players can't punch or take items from the train's armor stands. */
 	public static void register() {
 		UseEntityCallback.EVENT.register((player, level, hand, entity, hitResult) ->
 			isTrainPart(entity) ? InteractionResult.FAIL : InteractionResult.PASS);
@@ -58,7 +64,7 @@ public class TestTrain {
 	}
 
 	private static boolean isTrainPart(Entity entity) {
-		return entity.getTags().contains(TAG);
+		return TRAIN_ENTITIES.contains(entity.getUUID());
 	}
 
 	public static TestTrain start(ServerLevel level, TrackNetwork.Connection connection, int carCount) {
@@ -71,12 +77,11 @@ public class TestTrain {
 			stand.setInvisible(true);
 			stand.setNoGravity(true);
 			stand.setSilent(true);
-			stand.setInvulnerable(true);
-			stand.addTag(TAG);
-			stand.setItemSlot(EquipmentSlot.HEAD, new ItemStack(i == 0 ? Items.IRON_BLOCK : Items.WHITE_CONCRETE));
+			stand.setItemSlot(EquipmentSlot.HEAD, new ItemStack(i == 0 ? Items.IRON_BLOCK : Items.DIAMOND_BLOCK));
 			Vec3 p = connection.path.positionAtExtended(-i * CAR_SPACING);
 			stand.snapTo(p.x, p.y + Y_OFFSET, p.z, connection.path.yawAt(0), 0f);
 			level.addFreshEntity(stand);
+			TRAIN_ENTITIES.add(stand.getUUID());
 			train.cars.add(stand);
 		}
 		ACTIVE.add(train);
@@ -109,6 +114,7 @@ public class TestTrain {
 
 	private void remove() {
 		for (ArmorStand c : cars) {
+			TRAIN_ENTITIES.remove(c.getUUID());
 			c.discard();
 		}
 		cars.clear();
