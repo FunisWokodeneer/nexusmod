@@ -20,17 +20,17 @@ public class GeyserIntegration {
 				// Try to load Geyser if available
 				checkGeyserStatus();
 				NexusServer.LOGGER.info("✅ Geyser cross-platform support is available!");
-				NexusServer.LOGGER.info("   📱 Bedrock Edition players can join on port 19132");
+				NexusServer.LOGGER.info("   📱 Bedrock players connect to the port set in Geyser's config.yml");
 			} catch (ClassNotFoundException e) {
 				NexusServer.LOGGER.info("ℹ️  Geyser not found. Cross-platform support disabled.");
-				NexusServer.LOGGER.info("   💡 To enable: Install Geyser-Spigot or Geyser-Fabric");
+				NexusServer.LOGGER.info("   💡 To enable: install Geyser (Fabric) and Floodgate (Fabric)");
 			}
 		});
 	}
 
 	private static void checkGeyserStatus() throws ClassNotFoundException {
 		// Try to find Geyser on the classpath
-		Class.forName("org.geysermc.geyser.GeyserImpl");
+		Class.forName("org.geysermc.geyser.api.GeyserApi");
 	}
 
 	/**
@@ -40,8 +40,7 @@ public class GeyserIntegration {
 		try {
 			checkGeyserStatus();
 			return "✅ Geyser is installed\n" +
-				   "📱 Bedrock Edition: port 19132\n" +
-				   "☕ Java Edition: port 25565\n" +
+				   "📱 Bedrock Edition: port is set in Geyser's config.yml\n" +
 				   "🌍 Cross-platform: ENABLED";
 		} catch (ClassNotFoundException e) {
 			return "❌ Geyser not installed\n" +
