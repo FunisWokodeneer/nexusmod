@@ -1,145 +1,184 @@
 # Nexus Server
 
-Nexus Server is an actively developed, server-focused Fabric mod for Minecraft. It adds social, roleplay, economy, phone, emergency-service, and public-transport systems intended to make a shared multiplayer world feel more like a connected community.
+Nexus Server is an actively developed, server-focused Fabric mod for Minecraft. It adds social, roleplay, economy, phone, emergency-service and public-transport systems intended to make a shared multiplayer world feel more like a connected community.
 
-The mod is designed with Java Edition servers in mind and includes optional integration with Geyser for Bedrock players.
+It is designed for **Java Edition servers** and includes integration with **Geyser** so Bedrock players can join, use the phone through touch forms, and see the custom track block through **Hydraulic**.
+
+> **Status: in development.** The project compiles on every change (see GitHub Actions), but most features have **not yet been tested on a live server**. See [Verification status](#verification-status) for exactly what has and has not been checked.
 
 ## Compatibility
 
-The current `main` branch is configured for:
+The `main` branch is configured for:
 
 | Component | Version |
 | --- | --- |
-| Minecraft | 26.3 |
+| Minecraft (Java) | 26.3 |
 | Java | 25 or newer |
 | Fabric Loader | 0.20.1 or newer |
-| Fabric API | 0.166.2+26.3 |
+| Fabric API | 0.166.2+26.3 or a newer 26.3 build |
 | Nexus Server | 1.2.0 |
 
-These versions come from the current Gradle and Fabric mod configuration. Check the repository before using instructions from older releases.
+Optional, for Bedrock players:
+
+| Component | Notes |
+| --- | --- |
+| Geyser (Fabric) | Required for Bedrock access. Use a build that supports your players' Bedrock version. |
+| Floodgate (Fabric) | Lets Bedrock players join without a Java account. |
+| Hydraulic (Fabric) | Converts the Nexus Track block model into a Bedrock resource pack. Bedrock players must accept the pack. |
+
+These versions come from `gradle.properties` and `fabric.mod.json`. Check the repository before using instructions from older releases.
+
+**Java players must install the Nexus mod to join**, because it adds a real custom block (`nexus:track`).
 
 ## Features
 
-The codebase currently contains the following systems. Some parts are still prototypes or works in progress, so availability and completeness can vary.
+Some parts are working systems and some are prototypes or placeholders. Where it matters, each item says which.
 
 ### In-game phone
 
-- A phone item and phone menu.
-- Messages, replies, contacts, calls, answering, and hanging up.
-- GPS-style display of player coordinates and compass direction, plus location sharing.
-- Phone apps for banking, businesses, trains, and emergency services.
-- Java players receive a clickable chat-based interface.
-- When the required Geyser integration is available, Bedrock players can receive touch-friendly forms; the phone falls back to the chat interface if a Bedrock form cannot be opened.
+- **Nexus Phone item:** a renamed clock. New players receive one when they first join; `/phone get` gives another. Right-click to open it.
+- **Apps:** Phone (calls), Messages, Contacts, Banking, GPS, Trains, Business and 911.
+- **Texting:** `/text`, `/reply`; texts to offline players are saved and shown when they join.
+- **Calling:** ring for 30 seconds, answer or decline, talk with `/c <message>`, hang up with `/hangup`.
+- **911:** report an emergency; registered officers (or admins, if no officer is online) are alerted. When an officer accepts, a phone line opens to the caller.
+- **Banking:** shows your balance and sends money to online players (same wallet as `/economy`).
+- **GPS:** your coordinates and compass direction, plus sharing your location by text.
+- **Java players** get a clickable chat menu with a status bar (time and money) and notifications.
+- **Bedrock players** get touch forms with app icons; the phone falls back to the chat menu if a form cannot be shown.
+- The Trains app lists active trains from the older train simulation (see below). The Business app lists owned businesses; nothing can create businesses yet.
 
-### Economy and businesses
+### Economy
 
-- Player balances and transfers between online players.
-- Economy activity categories and player job profiles.
-- Business ownership and collecting business earnings.
-- Economy status and market information.
-- Administrative money grants are permission-restricted.
+- Player balances, `/economy pay` between online players, and admin-only `/economy give`. Balances are saved.
+- **Earning (stopgap):** mining ores and stone, harvesting fully grown crops and killing hostile mobs pay small amounts, with a **daily cap of $150 per player** (resets at midnight Pacific time). Creative mode earns nothing. This is a placeholder and is planned to become a proper **jobs and market** system.
+- **Planned:** jobs chosen on the phone, market stalls with price signs, player-to-player trading, government jobs paid from a treasury, and business jobs paid by owners.
 
-### Trains and track networks
+### Tracks (Create-style nodes with smooth curves)
 
-- Passenger and cargo train types, including metro and high-speed variants.
-- Train lines, stations, tracks, scheduling, and passenger boarding.
-- Commands to inspect active trains and ride passenger trains.
-- Custom track block and related resources.
+- **Nexus Track block:** a rail-style block (gravel bed, wooden ties, iron rails) with 8 rail angles in 22.5-degree steps. Place straight pieces; the other angles are laid along curves.
+- **Linking:** hold a Nexus Track, **sneak** and right-click one end of a placed straight track, then an end of another. The mod computes a smooth curve that leaves each end straight, checks it (max length 96 blocks, minimum turn radius 4, max slope 0.5) and **lays track blocks along it**. Breaking any block of a connection removes the whole connection. Admin only for now; Overworld only.
+- **Smooth train path:** each connection also provides a path measured by distance, so a train can move by "how far along" it is instead of jumping between points.
+- **Test train:** `/track testtrain <id>` shuttles a 3-car train (armor stands wearing blocks) along a connection to judge smoothness.
+- **Planned:** stations, lines and timetables, fares by stations passed and station busyness, public lines (fares go to a government treasury) and private lines and stations, sign tags (`[station]`, `[board]`, `[open]`, `[business]`, `[bank]`), rider seats, and custom train-car models.
+
+### Older train simulation
+
+The `trains` package (passenger, cargo, metro and high-speed types, stations, lines, scheduling) is an earlier in-memory simulation. It is **not connected to the new track system**, has no visible trains in the world, and is not saved. `/nexus train spawn` (admin) only works for the types `metro`, `high_speed_passenger`, `regular_cargo`, `high_speed_cargo` and `government_supply`.
 
 ### Community and progression
 
-- Player progression and experience information.
-- Playstyle choices such as explorer, builder, fighter, and collector.
-- Community event and shared-goal systems.
-
-### Infrastructure and emergency services
-
-- Emergency call dispatch, officer assignment, and call resolution.
-- Infrastructure-related systems for signs and lighting are present in the codebase; some command actions are still placeholders.
+Player progression, playstyles, community goals and events exist in the code but are mostly **placeholders** (for example, nothing awards XP or lets you pick a playstyle yet).
 
 ## Geyser / Bedrock support
 
-Geyser is optional. Nexus checks whether Geyser is available at runtime and uses its integration for Bedrock-specific phone forms when possible. Without Geyser, Java-side phone functionality remains available.
+1. Install Geyser (Fabric) and Floodgate (Fabric) on the server, plus Hydraulic if Bedrock players should see the track block.
+2. Geyser must listen on a port that your host actually forwards. Check Geyser's `config/Geyser-Fabric/config.yml` for the port and use that port when adding the server in the Bedrock client. Recent Geyser builds use NetherNet; see Geyser's own documentation for port requirements.
+3. Bedrock players accept the resource pack generated by Hydraulic when they join.
+4. Floodgate adds a prefix (usually a dot) to Bedrock names; use the exact name in commands such as `op` and `/give`.
 
-Install and configure a version of Geyser compatible with your server separately. Floodgate may also be useful depending on how your server handles Bedrock authentication. The repository includes `src/main/resources/geyser-config.yml` as a configuration template; review it for your actual server setup rather than copying it blindly.
+Nexus checks for Geyser at runtime. Without Geyser, everything on the Java side still works. `src/main/resources/geyser-config.yml` is an old configuration template; review it before use.
 
 ## Installation
 
-1. Set up a Minecraft 26.3 server with Fabric Loader 0.20.1 or newer.
-2. Run the server with Java 25 or newer.
-3. Install the matching Fabric API release (currently 0.166.2+26.3).
-4. Place the Nexus Server JAR in the server's `mods` folder.
-5. Start the server and review the server log for Nexus initialization messages.
-6. If you want Bedrock access, install and configure Geyser separately.
-
-Use versions compatible with one another. Do not assume a JAR built for this branch will work on a different Minecraft version.
+1. Set up a Minecraft 26.3 server with Fabric Loader 0.20.1 or newer, running Java 25 or newer.
+2. Install the matching Fabric API in `mods`.
+3. Download `nexus-server-<version>.jar` (see [Build from source](#build-from-source)) and put it in `mods`.
+4. For Bedrock players, add Geyser (Fabric), Floodgate (Fabric) and Hydraulic to `mods`.
+5. Start the server and check the log for the Nexus startup lines.
+6. Give yourself operator status from the console (`op <name>`) to use admin commands.
 
 ## Build from source
 
-The project uses Gradle and Fabric Loom.
-
-Requirements:
-- Java 25 or newer.
-- Gradle 9.6.0 (the version currently used by the GitHub Actions build).
-
-From the repository root, run:
+Requirements: Java 25 or newer, and Gradle 9.6.0 (the Gradle wrapper files are not committed). Opening the folder in IntelliJ IDEA as a Gradle project also works.
 
 ```bash
 gradle build --no-daemon
 ```
 
-The built mod JAR is written to `build/libs/`.
+The jar is written to `build/libs/`. GitHub Actions builds the project on changes to source or build files, uploads the jar as the `nexus-server-jar` artifact, and records the build result in `BUILD_LOG.txt`.
 
-GitHub Actions also has a build workflow that runs on relevant source/build-file changes and can be started manually. It uploads the generated JAR as a workflow artifact when one is produced and records build output in `BUILD_LOG.txt`.
+## Commands
 
-## Useful commands
+Admin means server operator. Name arguments auto-complete.
 
-The in-game help messages provide the most current command guidance. The following commands are registered in the current source:
+| Command | Who | Purpose |
+| --- | --- | --- |
+| `/phone` | all | Open the phone |
+| `/phone get` | all | Get a Nexus Phone item |
+| `/phone app <id>` | all | Open an app (`calls`, `messages`, `contacts`, `911`, `banking`, `gps`, `trains`, `business`) |
+| `/phone share <player>` | all | Text your coordinates to someone |
+| `/phone collect` | all | Collect earnings from your businesses |
+| `/text <player> <message>` | all | Send a text |
+| `/reply <message>` | all | Reply to the last person who texted you |
+| `/messages` | all | Open your messages |
+| `/call <player>` | all | Call an online player |
+| `/answer`, `/hangup` | all | Answer, decline or end a call |
+| `/c <message>` | all | Talk during a call |
+| `/911` | all | Report a general emergency |
+| `/911 call <type> [description]` | all | Report FIRE, MEDICAL, POLICE, ACCIDENT, THEFT or OTHER |
+| `/911 pending`, `accept <id>`, `resolve <id>` | officers, admins | Handle emergency calls |
+| `/911 officer add\|remove <player>` | admin | Choose 911 officers |
+| `/economy balance`, `activities`, `profile`, `market` | all | Economy information |
+| `/economy pay <player> <amount>` | all | Pay an online player |
+| `/economy give <player> <amount>` | admin | Create money |
+| `/earnings` | all | Today's earnings against the daily cap |
+| `/nexus info`, `stats`, `progress`, `playstyle`, `events`, `goals`, `crossplatform` | all | Information (some are placeholders) |
+| `/nexus train list`, `info <uuid>`, `ride <uuid>` | all | Older train simulation |
+| `/nexus train spawn <type>` | admin | Spawn a simulated train |
+| `/track list`, `show`, `remove <id>`, `restamp <id>` | admin | Manage track connections |
+| `/track testpieces`, `flip` | admin | Check the 8 rail angles; mirror them if curves turn the wrong way |
+| `/track testtrain <id>`, `stoptrains` | admin | Run or remove the test train |
 
-| Command | Purpose |
+## Data and saving
+
+Files are written to `config/nexus/` on the server:
+
+| File | Contents |
 | --- | --- |
-| `/nexus info` | Display mod information |
-| `/nexus stats` | Display server progression statistics |
-| `/nexus progress` | View your progression |
-| `/nexus playstyle` | View your playstyle |
-| `/nexus events` | View the events message |
-| `/nexus goals` | View active community goals |
-| `/nexus crossplatform` | Check Geyser availability |
-| `/nexus train list` | List active trains |
-| `/nexus train info <uuid>` | Inspect a train |
-| `/nexus train ride <uuid>` | Board a passenger train |
-| `/economy balance` | Check your balance |
-| `/economy activities [category]` | View economy activities |
-| `/economy profile` | View your job profile |
-| `/economy market` | View economy status |
-| `/economy pay <player> <amount>` | Transfer money to an online player |
-| `/phone` | Open the in-game phone |
-| `/text <player> <message>` | Send a message |
-| `/call <player>` | Call an online player |
-| `/911 call <type> [description]` | File an emergency call |
+| `economy.json` | Player balances |
+| `earnings.json` | Daily earnings per player |
+| `phone.json` | Contacts (names), texts, 911 officers |
+| `tracks.json` | Track connections, laid blocks, diagonal-mirror flag |
 
-Additional train, phone, and emergency-service subcommands are available. Some administrative actions require operator permissions. Use each command's help output for syntax and permission details.
+Data is saved every 5 minutes and when the server stops. Trains, businesses, progression and playstyles are **not** saved. Test trains are removed on shutdown; if the server crashes while one is running, its armor stands stay behind (`/kill @e[type=armor_stand]` removes them if you have no real ones nearby).
 
-## Data and saves
+## Verification status
 
-The server currently loads, saves, and periodically autosaves economy data, phone data, and track-network data. Do not assume every system (including progression, playstyles, events, goals, or active trains) is persisted across restarts; verify the relevant implementation before relying on it.
+| Item | Compiles | Seen working on a live server |
+| --- | --- | --- |
+| Server starts with Nexus, Fabric API, Geyser, Floodgate and Hydraulic | Yes | Yes (server log) |
+| Hydraulic converts the Nexus mod's resources | Yes | Yes (server log); how it looks on Bedrock is unchecked |
+| Phone, texting, calling, 911, banking, GPS | Yes | Not yet |
+| Phone icons and layout on Bedrock | Yes | Not yet |
+| Track block, 8 angles, curve laying | Yes | Not yet |
+| Test train smoothness and block height | Yes | Not yet |
+| Earning system and daily cap | Yes | Not yet |
+| Saving and loading of data files | Yes | Not yet |
 
-## Development status
+A successful build confirms compilation and packaging, not that every in-game feature behaves correctly. There are no automated tests yet.
 
-Nexus Server is under active development. Some systems are functional while others are incomplete, experimental, or represented by placeholder command responses. The repository's source code is the authoritative reference for what is implemented in a given commit.
+## Known limitations
 
-There are currently no automated test sources in the Gradle test source set. A successful build confirms compilation and packaging, not that every in-game feature has been tested on a live server.
+- Tracks work in the Overworld only, and linking is admin only.
+- Laid track blocks on slopes rise in whole-block steps; the train path itself is smooth.
+- Neighbouring angled track pieces overlap slightly at their edges and may flicker.
+- Money is shown in whole dollars, so cents earned are invisible until they add up.
+- The older train simulation, community goals, events, playstyles and progression are placeholders.
+- Java players need the mod installed; Bedrock players need Hydraulic and its pack to see the track block.
+
+## Roadmap
+
+1. Verify the existing features on a live server and fix what breaks.
+2. Jobs and a market (stalls, trading), replacing the stopgap earning system.
+3. Stations, lines, timetables and distance-and-busyness fares on the new track system, with admin and private lines.
+4. Government: appointed leader, treasury, government jobs and a spending log; elections later.
+5. Sign tags (station, board, open, business, bank) and train-car models with rider seats.
 
 ## Contributing and reporting problems
 
-Before changing code:
-1. Inspect the current implementation and relevant configuration.
-2. Check the latest commits, open issues, pull requests, and build results.
-3. Keep documentation aligned with actual behavior.
-4. Build the project after code changes and report the exact result.
-5. Do not describe a feature as complete unless the implementation and verification support that claim.
+Before changing code, inspect the current implementation and build results, keep this README aligned with actual behaviour, build after every change, and do not call a feature complete without verification.
 
-When reporting a bug, include the Minecraft, Java, Fabric Loader, Fabric API, and Nexus versions, relevant server-log excerpts, steps to reproduce, and whether Geyser is installed.
+When reporting a bug, include the Minecraft, Java, Fabric Loader, Fabric API and Nexus versions, relevant server-log excerpts, steps to reproduce, and whether Geyser, Floodgate and Hydraulic are installed.
 
 ## License
 
