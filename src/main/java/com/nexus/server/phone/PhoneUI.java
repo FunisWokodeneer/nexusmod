@@ -37,39 +37,44 @@ public class PhoneUI {
 		}
 	}
 
-	public static void open(ServerPlayer p) {
+	/** Runs the Bedrock screen, falling back to the chat menu if the form fails. */
+	private static void show(ServerPlayer p, Runnable bedrock, Runnable java) {
 		if (isBedrock(p)) {
 			try {
-				BedrockPhoneUI.openHome(p);
+				bedrock.run();
 				return;
 			} catch (Throwable t) {
 				NexusServer.LOGGER.warn("Bedrock phone form failed, using chat menu instead", t);
 			}
 		}
-		JavaPhoneUI.openHome(p);
+		java.run();
+	}
+
+	public static void open(ServerPlayer p) {
+		show(p, () -> BedrockPhoneUI.openHome(p), () -> JavaPhoneUI.openHome(p));
 	}
 
 	public static void openApp(ServerPlayer p, String appId) {
-		if (isBedrock(p)) {
-			try {
-				BedrockPhoneUI.openApp(p, appId);
-				return;
-			} catch (Throwable t) {
-				NexusServer.LOGGER.warn("Bedrock phone form failed, using chat menu instead", t);
-			}
+		if (appId.equalsIgnoreCase("messages")) {
+			show(p, () -> BedrockApps.chats(p), () -> JavaApps.chats(p));
+		} else if (appId.equalsIgnoreCase("gps")) {
+			show(p, () -> BedrockApps.gps(p), () -> JavaApps.gps(p));
+		} else {
+			show(p, () -> BedrockPhoneUI.openApp(p, appId), () -> JavaPhoneUI.openApp(p, appId));
 		}
-		JavaPhoneUI.openApp(p, appId);
+	}
+
+	public static void openThread(ServerPlayer p, String name) {
+		UUID peer = PhoneData.get().findByName(name);
+		if (peer == null || peer.equals(p.getUUID())) {
+			PhoneService.tell(p, "\u00a7cNo conversation with " + name + ".");
+			return;
+		}
+		show(p, () -> BedrockApps.thread(p, peer), () -> JavaApps.thread(p, peer));
 	}
 
 	public static void incomingCall(ServerPlayer callee, String callerName) {
-		if (isBedrock(callee)) {
-			try {
-				BedrockPhoneUI.incomingCall(callee, callerName);
-				return;
-			} catch (Throwable t) {
-				NexusServer.LOGGER.warn("Bedrock call form failed, using chat instead", t);
-			}
-		}
-		JavaPhoneUI.incomingCall(callee, callerName);
+		show(callee, () -> BedrockPhoneUI.incomingCall(callee, callerName),
+			() -> JavaPhoneUI.incomingCall(callee, callerName));
 	}
 }
