@@ -13,11 +13,24 @@
 | `/phone collect` | all | Collect earnings from your businesses |
 | `/text <player> <message>` | all | Send a text (max 200 characters) |
 | `/reply <message>` | all | Reply to the last person who texted you |
-| `/messages` | all | Open your messages |
+| `/messages` | all | List your conversations |
+| `/messages <player>` | all | Open one conversation |
 | `/call <player>` | all | Call an online player |
 | `/answer` | all | Answer an incoming call |
 | `/hangup` | all | Hang up, cancel or decline |
 | `/c <message>` | all | Talk during a call |
+
+## GPS
+
+| Command | Who | Description |
+| --- | --- | --- |
+| `/gps` | all | Open the GPS app |
+| `/gps to <player>` (or `pin`) | all | Follow their live location, or go to their last pin |
+| `/gps place <name>` | all | Go to a saved place |
+| `/gps coords <x> <z>` | all | Go to coordinates |
+| `/gps save <name>`, `/gps forget <name>` | all | Manage saved places |
+| `/gps live <player>`, `/gps unshare` | all | Share your live location (15 minutes), or stop |
+| `/gps stop` | all | End navigation |
 
 ## 911
 
