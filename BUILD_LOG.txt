@@ -16,20 +16,10 @@ Fabric Loom: 1.17.21
 		               ^
   symbol:   method markAllRead(UUID)
   location: class PhoneData
-/home/runner/work/nexusmod/nexusmod/src/main/java/com/nexus/server/phone/BedrockPhoneUI.java:98: error: cannot find symbol
-		List<PhoneData.TextMessage> inbox = PhoneData.get().inboxOf(p.getUUID());
-		                                                   ^
-  symbol:   method inboxOf(UUID)
-  location: class PhoneData
-/home/runner/work/nexusmod/nexusmod/src/main/java/com/nexus/server/phone/BedrockPhoneUI.java:107: error: cannot find symbol
-		PhoneData.get().markAllRead(p.getUUID());
-		               ^
-  symbol:   method markAllRead(UUID)
-  location: class PhoneData
-4 errors
+2 errors
 
 > Task :compileJava FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797486937603.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797486990569.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/nexusmod/nexusmod/build/reports/problems/problems-report.html
 
@@ -48,21 +38,11 @@ Execution failed for task ':compileJava' (registered by plugin class 'org.gradle
   		               ^
     symbol:   method markAllRead(UUID)
     location: class PhoneData
-  /home/runner/work/nexusmod/nexusmod/src/main/java/com/nexus/server/phone/BedrockPhoneUI.java:98: error: cannot find symbol
-  		List<PhoneData.TextMessage> inbox = PhoneData.get().inboxOf(p.getUUID());
-  		                                                   ^
-    symbol:   method inboxOf(UUID)
-    location: class PhoneData
-  /home/runner/work/nexusmod/nexusmod/src/main/java/com/nexus/server/phone/BedrockPhoneUI.java:107: error: cannot find symbol
-  		PhoneData.get().markAllRead(p.getUUID());
-  		               ^
-    symbol:   method markAllRead(UUID)
-    location: class PhoneData
-  4 errors
+  2 errors
 
 * Try:
 > Check your code and dependencies to fix the compilation error(s)
 > Run with --scan to get full insights from a Build Scan (powered by Develocity).
 
-BUILD FAILED in 26s
+BUILD FAILED in 16s
 1 actionable task: 1 executed
