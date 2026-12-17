@@ -18,6 +18,7 @@ import java.util.UUID;
 /**
  * Phone screens for Bedrock players, shown as touch-friendly forms through the Geyser API.
  * This class is only ever used when Geyser is installed (see PhoneUI).
+ * Messages and GPS live in BedrockApps.
  */
 public class BedrockPhoneUI {
 
@@ -80,68 +81,16 @@ public class BedrockPhoneUI {
 
 	public static void openApp(ServerPlayer p, String appId) {
 		switch (appId.toLowerCase()) {
-			case "messages" -> messages(p);
+			case "messages" -> BedrockApps.chats(p);
 			case "calls" -> calls(p);
 			case "contacts" -> contacts(p);
 			case "911" -> emergency(p);
 			case "banking" -> banking(p);
-			case "gps" -> gps(p);
+			case "gps" -> BedrockApps.gps(p);
 			case "trains" -> trains(p);
 			case "business" -> business(p);
 			default -> openHome(p);
 		}
-	}
-
-	// ---------- messages ----------
-
-	private static void messages(ServerPlayer p) {
-		List<PhoneData.TextMessage> inbox = PhoneData.get().inboxOf(p.getUUID());
-		StringBuilder sb = new StringBuilder();
-		if (inbox.isEmpty()) {
-			sb.append("No messages yet.");
-		}
-		for (int i = Math.max(0, inbox.size() - 8); i < inbox.size(); i++) {
-			PhoneData.TextMessage m = inbox.get(i);
-			sb.append(m.read ? "" : "* ").append(m.fromName).append(": ").append(m.body).append("\n");
-		}
-		PhoneData.get().markAllRead(p.getUUID());
-
-		send(p, SimpleForm.builder().title("Messages").content(sb.toString())
-			.button("New text").button("Reply to last").button("Back")
-			.validResultHandler(r -> {
-				int i = r.clickedButtonId();
-				later(p, () -> {
-					if (i == 0) textForm(p, null);
-					else if (i == 1) replyForm(p);
-					else openHome(p);
-				});
-			}));
-	}
-
-	private static void textForm(ServerPlayer p, String preselect) {
-		List<String> names = PhoneService.contactNames(p);
-		if (names.isEmpty()) {
-			PhoneService.tell(p, "§7Nobody else has joined yet.");
-			return;
-		}
-		int def = Math.max(0, names.indexOf(preselect));
-		send(p, CustomForm.builder().title("New text")
-			.dropdown("To", def, names.toArray(new String[0]))
-			.input("Message", "Type your text here")
-			.validResultHandler(r -> {
-				int idx = r.asDropdown(0);
-				String msg = r.asInput(1);
-				later(p, () -> PhoneService.sendText(p, names.get(idx), msg));
-			}));
-	}
-
-	private static void replyForm(ServerPlayer p) {
-		send(p, CustomForm.builder().title("Reply")
-			.input("Message", "Type your reply here")
-			.validResultHandler(r -> {
-				String msg = r.asInput(0);
-				later(p, () -> PhoneService.reply(p, msg));
-			}));
 	}
 
 	// ---------- calls ----------
@@ -240,10 +189,10 @@ public class BedrockPhoneUI {
 
 	private static void contactActions(ServerPlayer p, String name) {
 		send(p, SimpleForm.builder().title(name).content("What do you want to do?")
-			.button("Send text").button("Call").button("Share my location").button("Back")
+			.button("Messages").button("Call").button("Share my location").button("Back")
 			.validResultHandler(r -> later(p, () -> {
 				int i = r.clickedButtonId();
-				if (i == 0) textForm(p, name);
+				if (i == 0) PhoneUI.openThread(p, name);
 				else if (i == 1) PhoneService.call(p, name);
 				else if (i == 2) PhoneService.shareLocation(p, name);
 				else contacts(p);
@@ -351,32 +300,6 @@ public class BedrockPhoneUI {
 						PhoneService.tell(p, "§cThat isn't a valid amount.");
 					}
 				});
-			}));
-	}
-
-	// ---------- GPS ----------
-
-	private static void gps(ServerPlayer p) {
-		send(p, SimpleForm.builder().title("GPS")
-			.content("You are at " + PhoneService.coords(p) + "\nFacing " + PhoneService.compass(p))
-			.button("Share my location").button("Back")
-			.validResultHandler(r -> later(p, () -> {
-				if (r.clickedButtonId() == 0) shareForm(p);
-				else openHome(p);
-			})));
-	}
-
-	private static void shareForm(ServerPlayer p) {
-		List<String> names = PhoneService.contactNames(p);
-		if (names.isEmpty()) {
-			PhoneService.tell(p, "§7Nobody else has joined yet.");
-			return;
-		}
-		send(p, CustomForm.builder().title("Share my location")
-			.dropdown("Send to", names.toArray(new String[0]))
-			.validResultHandler(r -> {
-				int idx = r.asDropdown(0);
-				later(p, () -> PhoneService.shareLocation(p, names.get(idx)));
 			}));
 	}
 
