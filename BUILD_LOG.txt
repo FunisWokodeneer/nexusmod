@@ -1,4 +1,4 @@
-exit code: 0
+exit code: 1
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.6.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
 
@@ -6,20 +6,63 @@ Daemon will be stopped at the end of the build
 Fabric Loom: 1.17.21
 
 > Task :compileJava
-> Task :processResources
-> Task :classes
-> Task :processIncludeJars
-> Task :compileTestJava NO-SOURCE
-> Task :processTestResources NO-SOURCE
-> Task :testClasses UP-TO-DATE
-> Task :jar
-> Task :test NO-SOURCE
-> Task :assemble
-> Task :validateAccessWidener NO-SOURCE
-> Task :check UP-TO-DATE
-> Task :build
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797385988197.json
+/home/runner/work/nexusmod/nexusmod/src/main/java/com/nexus/server/phone/JavaPhoneUI.java:93: error: cannot find symbol
+		List<PhoneData.TextMessage> inbox = PhoneData.get().inboxOf(p.getUUID());
+		                                                   ^
+  symbol:   method inboxOf(UUID)
+  location: class PhoneData
+/home/runner/work/nexusmod/nexusmod/src/main/java/com/nexus/server/phone/JavaPhoneUI.java:101: error: cannot find symbol
+		PhoneData.get().markAllRead(p.getUUID());
+		               ^
+  symbol:   method markAllRead(UUID)
+  location: class PhoneData
+/home/runner/work/nexusmod/nexusmod/src/main/java/com/nexus/server/phone/BedrockPhoneUI.java:98: error: cannot find symbol
+		List<PhoneData.TextMessage> inbox = PhoneData.get().inboxOf(p.getUUID());
+		                                                   ^
+  symbol:   method inboxOf(UUID)
+  location: class PhoneData
+/home/runner/work/nexusmod/nexusmod/src/main/java/com/nexus/server/phone/BedrockPhoneUI.java:107: error: cannot find symbol
+		PhoneData.get().markAllRead(p.getUUID());
+		               ^
+  symbol:   method markAllRead(UUID)
+  location: class PhoneData
+4 errors
 
-BUILD SUCCESSFUL in 26s
-4 actionable tasks: 4 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.0/userguide/configuration_cache_enabling.html
+> Task :compileJava FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797486937603.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/nexusmod/nexusmod/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':compileJava' (registered by plugin class 'org.gradle.api.plugins.JavaBasePlugin').
+> Compilation failed; see the compiler output below.
+  /home/runner/work/nexusmod/nexusmod/src/main/java/com/nexus/server/phone/JavaPhoneUI.java:93: error: cannot find symbol
+  		List<PhoneData.TextMessage> inbox = PhoneData.get().inboxOf(p.getUUID());
+  		                                                   ^
+    symbol:   method inboxOf(UUID)
+    location: class PhoneData
+  /home/runner/work/nexusmod/nexusmod/src/main/java/com/nexus/server/phone/JavaPhoneUI.java:101: error: cannot find symbol
+  		PhoneData.get().markAllRead(p.getUUID());
+  		               ^
+    symbol:   method markAllRead(UUID)
+    location: class PhoneData
+  /home/runner/work/nexusmod/nexusmod/src/main/java/com/nexus/server/phone/BedrockPhoneUI.java:98: error: cannot find symbol
+  		List<PhoneData.TextMessage> inbox = PhoneData.get().inboxOf(p.getUUID());
+  		                                                   ^
+    symbol:   method inboxOf(UUID)
+    location: class PhoneData
+  /home/runner/work/nexusmod/nexusmod/src/main/java/com/nexus/server/phone/BedrockPhoneUI.java:107: error: cannot find symbol
+  		PhoneData.get().markAllRead(p.getUUID());
+  		               ^
+    symbol:   method markAllRead(UUID)
+    location: class PhoneData
+  4 errors
+
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+BUILD FAILED in 26s
+1 actionable task: 1 executed
