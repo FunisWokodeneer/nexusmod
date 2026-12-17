@@ -56,11 +56,11 @@ Some parts are working systems and some are prototypes or placeholders. Where it
 
 - **Nexus Phone item:** a renamed clock. New players receive one when they first join; `/phone get` gives another. Right-click to open it.
 - **Apps:** Phone (calls), Messages, Contacts, Banking, GPS, Trains, Business and 911.
-- **Texting:** `/text`, `/reply`; texts to offline players are saved and shown when they join.
+- **Texting:** one conversation per person with times, unread counts and Read/Delivered/Sent status; texts to offline players are saved.
 - **Calling:** ring for 30 seconds, answer or decline, talk with `/c <message>`, hang up with `/hangup`.
 - **911:** report an emergency; registered officers (or admins, if no officer is online) are alerted. When an officer accepts, a phone line opens to the caller.
 - **Banking:** shows your balance and sends money to online players (same wallet as `/economy`).
-- **GPS:** your coordinates and compass direction, plus sharing your location by text.
+- **GPS:** turn-by-turn arrows with distance and estimated time, saved places, locations sent by text and opt-in live location sharing. Directions are a straight line and do not route around terrain.
 - **Java players** get a clickable chat menu with a status bar (time and money) and notifications.
 - **Bedrock players** get touch forms with app icons; the phone falls back to the chat menu if a form cannot be shown.
 - The Trains app lists active trains from the older train simulation (see below). The Business app lists owned businesses; nothing can create businesses yet.
@@ -122,7 +122,8 @@ Admin means server operator. Name arguments auto-complete. The complete referenc
 | Command | Who | Purpose |
 | --- | --- | --- |
 | `/phone`, `/phone get`, `/phone app <id>`, `/phone share <player>`, `/phone collect` | all | Open the phone, get one, open an app, share your location, collect business earnings |
-| `/text <player> <message>`, `/reply <message>`, `/messages` | all | Texting |
+| `/text <player> <message>`, `/reply <message>`, `/messages [player]` | all | Texting |
+| `/gps`, `/gps to\|place\|coords\|save\|forget\|live\|unshare\|stop` | all | Navigation and location sharing |
 | `/call <player>`, `/answer`, `/hangup`, `/c <message>` | all | Calling |
 | `/911`, `/911 call <type> [description]` | all | Report an emergency |
 | `/911 pending`, `accept <id>`, `resolve <id>` | officers, admins | Handle emergency calls |
@@ -145,7 +146,7 @@ Files are written to `config/nexus/` on the server:
 | --- | --- |
 | `economy.json` | Player balances |
 | `earnings.json` | Daily earnings per player |
-| `phone.json` | Contacts (names), texts, 911 officers |
+| `phone.json` | Contacts (names), texts, saved GPS places, 911 officers |
 | `tracks.json` | Track connections, laid blocks, diagonal-mirror flag |
 
 Data is saved every 5 minutes and when the server stops. Trains, businesses, progression and playstyles are **not** saved. Test trains are removed on shutdown; if the server crashes while one is running, its armor stands stay behind (`/kill @e[type=armor_stand]` removes them if you have no real ones nearby).
