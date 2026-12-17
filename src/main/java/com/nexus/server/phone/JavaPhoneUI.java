@@ -18,6 +18,7 @@ import java.util.UUID;
 
 /**
  * Phone screens for Java players: a chat menu with clickable buttons.
+ * Messages and GPS live in JavaApps.
  */
 public class JavaPhoneUI {
 
@@ -76,30 +77,16 @@ public class JavaPhoneUI {
 
 	public static void openApp(ServerPlayer p, String appId) {
 		switch (appId.toLowerCase()) {
-			case "messages" -> messages(p);
+			case "messages" -> JavaApps.chats(p);
 			case "calls" -> calls(p);
 			case "contacts" -> contacts(p);
 			case "911" -> emergency(p);
 			case "banking" -> banking(p);
-			case "gps" -> gps(p);
+			case "gps" -> JavaApps.gps(p);
 			case "trains" -> trains(p);
 			case "business" -> business(p);
 			default -> openHome(p);
 		}
-	}
-
-	private static void messages(ServerPlayer p) {
-		header(p, "Messages");
-		List<PhoneData.TextMessage> inbox = PhoneData.get().inboxOf(p.getUUID());
-		if (inbox.isEmpty()) {
-			PhoneService.tell(p, "§7No messages yet.");
-		}
-		for (int i = Math.max(0, inbox.size() - 8); i < inbox.size(); i++) {
-			PhoneData.TextMessage m = inbox.get(i);
-			PhoneService.tell(p, (m.read ? "§7" : "§e* ") + "§f" + m.fromName + "§7: §f" + m.body);
-		}
-		PhoneData.get().markAllRead(p.getUUID());
-		row(p, suggest("New text", "text "), suggest("Reply", "reply "), btn("Back", "phone"));
 	}
 
 	private static void calls(ServerPlayer p) {
@@ -143,7 +130,8 @@ public class JavaPhoneUI {
 				break;
 			}
 			boolean on = PhoneService.online(server, n) != null;
-			row(p, Component.literal((on ? "§a" : "§8") + n + " "), suggest("Text", "text " + n + " "), btn("Call", "call " + n));
+			row(p, Component.literal((on ? "§a" : "§8") + n + " "), btn("Messages", "messages " + n),
+				suggest("Text", "text " + n + " "), btn("Call", "call " + n));
 		}
 		row(p, btn("Back", "phone"));
 	}
@@ -180,12 +168,6 @@ public class JavaPhoneUI {
 		header(p, "Banking");
 		PhoneService.tell(p, String.format("§eBalance: §f$%.0f", PhoneService.balance(p)));
 		row(p, suggest("Send money", "economy pay "), btn("Back", "phone"));
-	}
-
-	private static void gps(ServerPlayer p) {
-		header(p, "GPS");
-		PhoneService.tell(p, "§eYou are at §f" + PhoneService.coords(p) + " §7facing §f" + PhoneService.compass(p));
-		row(p, suggest("Share my location", "phone share "), btn("Back", "phone"));
 	}
 
 	private static void trains(ServerPlayer p) {
