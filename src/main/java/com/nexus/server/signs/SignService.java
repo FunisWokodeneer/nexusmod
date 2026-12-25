@@ -21,6 +21,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.SignText;
+import net.minecraft.world.level.block.entity.SignTextSlot;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.io.IOException;
@@ -90,7 +91,13 @@ public class SignService {
 	}
 
 	private static String line(SignBlockEntity sign, int i) {
-		return sign.getFrontText().getMessage(i, false).getString().trim();
+		int n = 0;
+		for (Component c : sign.getText(SignTextSlot.FRONT).getMessages(false)) {
+			if (n++ == i) {
+				return c.getString().trim();
+			}
+		}
+		return "";
 	}
 
 	/** True if the sign in the world is still the one that was activated. */
@@ -216,7 +223,6 @@ public class SignService {
 
 	/** Rewrites the front of the sign in glowing colour. */
 	private static void paint(Level level, BlockPos pos, SignBlockEntity sign, Tag tag) {
-		String top = "";
 		String middle;
 		String bottom = tag.title;
 		DyeColor colour;
@@ -236,14 +242,12 @@ public class SignService {
 				colour = DyeColor.YELLOW;
 			}
 		}
-		SignText text = sign.getFrontText()
-			.setMessage(0, Component.literal(top))
-			.setMessage(1, Component.literal(middle).withStyle(ChatFormatting.BOLD))
-			.setMessage(2, Component.literal(bottom))
-			.setMessage(3, Component.empty())
-			.setColor(colour)
-			.setHasGlowingText(true);
-		sign.setText(text, true);
+		SignText.Mutable lines = sign.getText(SignTextSlot.FRONT).asMutable();
+		lines.setLine(0, Component.empty());
+		lines.setLine(1, Component.literal(middle).withStyle(ChatFormatting.BOLD));
+		lines.setLine(2, Component.literal(bottom));
+		lines.setLine(3, Component.empty());
+		sign.setText(lines.asImmutable().withColor(colour).withGlowingText(true), SignTextSlot.FRONT);
 		sign.setChanged();
 		BlockState state = level.getBlockState(pos);
 		level.sendBlockUpdated(pos, state, state, 3);
