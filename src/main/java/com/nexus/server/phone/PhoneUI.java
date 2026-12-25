@@ -6,9 +6,8 @@ import net.minecraft.server.level.ServerPlayer;
 import java.util.UUID;
 
 /**
- * Chooses the right phone screen for each player:
- * Bedrock players (through Geyser) get touch-friendly forms,
- * Java players get a clickable chat menu.
+ * Opens phone screens. Everyone gets the same dialog screens (DialogUI); the
+ * older Bedrock forms and Java chat menu are only used if a dialog fails.
  */
 public class PhoneUI {
 	private static Boolean geyserPresent;
@@ -37,8 +36,8 @@ public class PhoneUI {
 		}
 	}
 
-	/** Runs the Bedrock screen, falling back to the chat menu if the form fails. */
-	private static void show(ServerPlayer p, Runnable bedrock, Runnable java) {
+	/** Runs the old Bedrock screen, falling back to the chat menu if the form fails. */
+	private static void fallback(ServerPlayer p, Runnable bedrock, Runnable java) {
 		if (isBedrock(p)) {
 			try {
 				bedrock.run();
@@ -51,16 +50,18 @@ public class PhoneUI {
 	}
 
 	public static void open(ServerPlayer p) {
-		show(p, () -> BedrockPhoneUI.openHome(p), () -> JavaPhoneUI.openHome(p));
+		if (DialogUI.open(p, "home")) return;
+		fallback(p, () -> BedrockPhoneUI.openHome(p), () -> JavaPhoneUI.openHome(p));
 	}
 
 	public static void openApp(ServerPlayer p, String appId) {
+		if (DialogUI.open(p, appId)) return;
 		if (appId.equalsIgnoreCase("messages")) {
-			show(p, () -> BedrockApps.chats(p), () -> JavaApps.chats(p));
+			fallback(p, () -> BedrockApps.chats(p), () -> JavaApps.chats(p));
 		} else if (appId.equalsIgnoreCase("gps")) {
-			show(p, () -> BedrockApps.gps(p), () -> JavaApps.gps(p));
+			fallback(p, () -> BedrockApps.gps(p), () -> JavaApps.gps(p));
 		} else {
-			show(p, () -> BedrockPhoneUI.openApp(p, appId), () -> JavaPhoneUI.openApp(p, appId));
+			fallback(p, () -> BedrockPhoneUI.openApp(p, appId), () -> JavaPhoneUI.openApp(p, appId));
 		}
 	}
 
@@ -70,11 +71,13 @@ public class PhoneUI {
 			PhoneService.tell(p, "\u00a7cNo conversation with " + name + ".");
 			return;
 		}
-		show(p, () -> BedrockApps.thread(p, peer), () -> JavaApps.thread(p, peer));
+		if (DialogUI.thread(p, peer)) return;
+		fallback(p, () -> BedrockApps.thread(p, peer), () -> JavaApps.thread(p, peer));
 	}
 
 	public static void incomingCall(ServerPlayer callee, String callerName) {
-		show(callee, () -> BedrockPhoneUI.incomingCall(callee, callerName),
+		if (DialogUI.incomingCall(callee, callerName)) return;
+		fallback(callee, () -> BedrockPhoneUI.incomingCall(callee, callerName),
 			() -> JavaPhoneUI.incomingCall(callee, callerName));
 	}
 }
