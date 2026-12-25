@@ -13,11 +13,11 @@ Full guides are in [`docs/`](docs/README.md):
 | Guide | For |
 | --- | --- |
 | [Player guide](docs/PLAYER_GUIDE.md) | Using the phone, texting, calling, 911, money |
-| [Commands](docs/COMMANDS.md) | Every command and who can use it |
+| [Commands](docs/COMMANDS.md) | Phone, economy and track commands |
 | [Installation](docs/INSTALLATION.md) | Setting up the server and mods |
 | [Bedrock, Geyser and Hydraulic](docs/BEDROCK_AND_GEYSER.md) | Letting Bedrock players join |
 | [Admin guide](docs/ADMIN_GUIDE.md) | Operator tasks, data files, backups |
-| [Phone](docs/PHONE.md), [Economy](docs/ECONOMY.md), [Signs](docs/SIGNS.md), [Tracks](docs/TRACKS.md), [Trains](docs/TRAINS.md) | How each system works |
+| [Phone](docs/PHONE.md), [Economy](docs/ECONOMY.md), [Government](docs/GOVERNMENT.md), [Signs](docs/SIGNS.md), [Tracks](docs/TRACKS.md), [Trains](docs/TRAINS.md) | How each system works |
 | [Testing checklist](docs/TESTING.md) | What to verify in-game |
 | [Troubleshooting](docs/TROUBLESHOOTING.md) | Common problems |
 | [Architecture](docs/ARCHITECTURE.md), [Development](docs/DEVELOPMENT.md), [Roadmap](docs/ROADMAP.md) | Developers |
@@ -69,7 +69,11 @@ Some parts are working systems and some are prototypes or placeholders. Where it
 
 - Player balances, `/economy pay` between online players, and admin-only `/economy give`. Balances are saved.
 - **Earning (stopgap):** mining ores and stone, harvesting fully grown crops and killing hostile mobs pay small amounts, with a **daily cap of $150 per player** (resets at midnight Pacific time). Creative mode earns nothing. This is a placeholder and is planned to become a proper **jobs and market** system.
-- **Planned:** jobs chosen on the phone, market stalls with price signs, player-to-player trading, government jobs paid from a treasury, and business jobs paid by owners.
+- **Planned:** jobs chosen on the phone, market stalls with price signs, player-to-player trading, and business jobs paid by owners.
+
+### Government
+
+An operator appoints a leader, who appoints officials. The treasury pays government jobs and logged payments with a reason; officials have a daily limit and nobody can pay themselves. There is no phone app or election system yet. See [Government](docs/GOVERNMENT.md).
 
 ### Sign tags
 
@@ -81,7 +85,7 @@ Write `[open]`, `[business]` or `[bank]` on a sign's first line and right-click 
 - **Linking:** hold a Nexus Track, **sneak** and right-click one end of a placed straight track, then an end of another. The mod computes a smooth curve that leaves each end straight, checks it (max length 96 blocks, minimum turn radius 4, max slope 0.5) and **lays track blocks along it**. Breaking any block of a connection removes the whole connection. Admin only for now; Overworld only.
 - **Smooth train path:** each connection also provides a path measured by distance, so a train can move by "how far along" it is instead of jumping between points.
 - **Test train:** `/track testtrain <id>` shuttles a 3-car train (armor stands wearing blocks) along a connection to judge smoothness.
-- **Planned:** stations, lines and timetables, fares by stations passed and station busyness, public lines (fares go to a government treasury) and private lines and stations, `[station]` and `[board]` sign tags, rider seats, and custom train-car models.
+- **Planned:** stations, lines and timetables, fares by stations passed and station busyness, public lines (fares go to the government treasury) and private lines and stations, `[station]` and `[board]` sign tags, rider seats, and custom train-car models.
 
 ### Older train simulation
 
@@ -121,7 +125,7 @@ The jar is written to `build/libs/`. GitHub Actions builds the project on change
 
 ## Commands
 
-Admin means server operator. Name arguments auto-complete. The complete reference is in [docs/COMMANDS.md](docs/COMMANDS.md).
+Admin means server operator. Name arguments auto-complete. See also [docs/COMMANDS.md](docs/COMMANDS.md).
 
 | Command | Who | Purpose |
 | --- | --- | --- |
@@ -135,6 +139,9 @@ Admin means server operator. Name arguments auto-complete. The complete referenc
 | `/economy balance`, `pay <player> <amount>` | all | Check money, pay an online player |
 | `/economy give <player> <amount>` | admin | Create money |
 | `/earnings` | all | Today's earnings against the daily cap |
+| `/gov`, `/gov donate`, `/gov jobs`, `/gov job take\|done` | all | Government info and jobs |
+| `/gov pay`, `/gov job post\|approve\|cancel` | leader, officials | Spend the treasury |
+| `/gov leader`, `official`, `limit`, `log` | admin (leader for official and limit) | Run the government |
 | `/nexus info`, `stats`, `progress`, `playstyle`, `events`, `goals`, `crossplatform` | all | Information (some are placeholders) |
 | `/nexus train list`, `info <uuid>`, `ride <uuid>` | all | Older train simulation |
 | `/nexus train spawn <type>` | admin | Spawn a simulated train |
@@ -153,6 +160,7 @@ Files are written to `config/nexus/` on the server:
 | `phone.json` | Contacts (names), texts, saved GPS places, 911 officers |
 | `tracks.json` | Track connections, laid blocks, diagonal-mirror flag |
 | `signs.json` | Activated sign tags and their owners (saved on every change) |
+| `government.json` | Leader, officials, treasury, jobs and log (saved on every change) |
 
 Other data is saved every 5 minutes and when the server stops. Trains, businesses, progression and playstyles are **not** saved. Test trains are removed on shutdown; if the server crashes while one is running, its armor stands stay behind (`/kill @e[type=armor_stand]` removes them if you have no real ones nearby).
 
@@ -168,6 +176,7 @@ Other data is saved every 5 minutes and when the server stops. Trains, businesse
 | Test train smoothness and block height | Yes | Not yet |
 | Earning system and daily cap | Yes | Not yet |
 | Sign tags | Yes | Not yet |
+| Government commands | Yes | Not yet |
 | Saving and loading of data files | Yes | Not yet |
 
 A successful build confirms compilation and packaging, not that every in-game feature behaves correctly. There are no automated tests yet. A step-by-step checklist is in [docs/TESTING.md](docs/TESTING.md).
@@ -185,9 +194,9 @@ A successful build confirms compilation and packaging, not that every in-game fe
 ## Roadmap
 
 1. Verify the existing features on a live server and fix what breaks.
-2. Jobs and a market (stalls, trading), replacing the stopgap earning system.
-3. Stations, lines, timetables and distance-and-busyness fares on the new track system, with admin and private lines.
-4. Government: appointed leader, treasury, government jobs and a spending log; elections later.
+2. Stations, lines, timetables and distance-and-busyness fares on the new track system, with admin and private lines.
+3. Jobs and a market (stalls, trading), replacing the stopgap earning system.
+4. Government elections and a phone app.
 5. Station and board sign tags, and train-car models with rider seats.
 
 Details in [docs/ROADMAP.md](docs/ROADMAP.md).

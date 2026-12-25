@@ -15,6 +15,7 @@ All notable changes to Nexus Server. Versions follow `gradle.properties`. "Compi
 - Earning from mining, crops and hostile mobs with a $150 daily cap per player, and `/earnings`.
 - Name auto-complete and `@s` for `/economy pay` and `/economy give`; known-name suggestions for `/text`, `/call` and `/phone share`.
 - Sign tags `[open]`, `[business]` and `[bank]`, activated with honeycomb (`docs/SIGNS.md`).
+- Government with an appointed leader, officials, a treasury, paid jobs, daily spending limits and a log: `/gov` (`docs/GOVERNMENT.md`).
 - Documentation under `docs/`.
 
 ### Changed
