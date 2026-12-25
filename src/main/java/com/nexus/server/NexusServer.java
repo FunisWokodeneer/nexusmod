@@ -12,6 +12,8 @@ import com.nexus.server.commands.TrackNetworkCommands;
 import com.nexus.server.economy.EarningService;
 import com.nexus.server.economy.EconomyStorage;
 import com.nexus.server.geyser.GeyserIntegration;
+import com.nexus.server.government.Government;
+import com.nexus.server.government.GovernmentCommands;
 import com.nexus.server.phone.CallManager;
 import com.nexus.server.phone.GpsService;
 import com.nexus.server.phone.PhoneData;
@@ -49,6 +51,7 @@ public class NexusServer implements ModInitializer {
 			PhoneData.get().load();
 			TrackNetwork.get().load();
 			SignService.load();
+			Government.load();
 		});
 		
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
@@ -90,6 +93,7 @@ public class NexusServer implements ModInitializer {
 		TrackNetworkCommands.register();
 		TrackLinker.register();
 		SignService.register();
+		GovernmentCommands.register();
 		TestTrain.register();
 		EarningService.register();
 		EarningCommands.register();
