@@ -17,7 +17,7 @@ Full guides are in [`docs/`](docs/README.md):
 | [Installation](docs/INSTALLATION.md) | Setting up the server and mods |
 | [Bedrock, Geyser and Hydraulic](docs/BEDROCK_AND_GEYSER.md) | Letting Bedrock players join |
 | [Admin guide](docs/ADMIN_GUIDE.md) | Operator tasks, data files, backups |
-| [Phone](docs/PHONE.md), [Economy](docs/ECONOMY.md), [Tracks](docs/TRACKS.md), [Trains](docs/TRAINS.md) | How each system works |
+| [Phone](docs/PHONE.md), [Economy](docs/ECONOMY.md), [Signs](docs/SIGNS.md), [Tracks](docs/TRACKS.md), [Trains](docs/TRAINS.md) | How each system works |
 | [Testing checklist](docs/TESTING.md) | What to verify in-game |
 | [Troubleshooting](docs/TROUBLESHOOTING.md) | Common problems |
 | [Architecture](docs/ARCHITECTURE.md), [Development](docs/DEVELOPMENT.md), [Roadmap](docs/ROADMAP.md) | Developers |
@@ -71,13 +71,17 @@ Some parts are working systems and some are prototypes or placeholders. Where it
 - **Earning (stopgap):** mining ores and stone, harvesting fully grown crops and killing hostile mobs pay small amounts, with a **daily cap of $150 per player** (resets at midnight Pacific time). Creative mode earns nothing. This is a placeholder and is planned to become a proper **jobs and market** system.
 - **Planned:** jobs chosen on the phone, market stalls with price signs, player-to-player trading, government jobs paid from a treasury, and business jobs paid by owners.
 
+### Sign tags
+
+Write `[open]`, `[business]` or `[bank]` on a sign's first line and right-click it with honeycomb. Open signs switch between glowing OPEN and CLOSED, business signs show who to pay, and bank signs (admin set up) open Banking. A `[business]` sign does not yet create a business in the phone's Business app. See [Signs](docs/SIGNS.md).
+
 ### Tracks (Create-style nodes with smooth curves)
 
 - **Nexus Track block:** a rail-style block (gravel bed, wooden ties, iron rails) with 8 rail angles in 22.5-degree steps. Place straight pieces; the other angles are laid along curves.
 - **Linking:** hold a Nexus Track, **sneak** and right-click one end of a placed straight track, then an end of another. The mod computes a smooth curve that leaves each end straight, checks it (max length 96 blocks, minimum turn radius 4, max slope 0.5) and **lays track blocks along it**. Breaking any block of a connection removes the whole connection. Admin only for now; Overworld only.
 - **Smooth train path:** each connection also provides a path measured by distance, so a train can move by "how far along" it is instead of jumping between points.
 - **Test train:** `/track testtrain <id>` shuttles a 3-car train (armor stands wearing blocks) along a connection to judge smoothness.
-- **Planned:** stations, lines and timetables, fares by stations passed and station busyness, public lines (fares go to a government treasury) and private lines and stations, sign tags (`[station]`, `[board]`, `[open]`, `[business]`, `[bank]`), rider seats, and custom train-car models.
+- **Planned:** stations, lines and timetables, fares by stations passed and station busyness, public lines (fares go to a government treasury) and private lines and stations, `[station]` and `[board]` sign tags, rider seats, and custom train-car models.
 
 ### Older train simulation
 
@@ -148,8 +152,9 @@ Files are written to `config/nexus/` on the server:
 | `earnings.json` | Daily earnings per player |
 | `phone.json` | Contacts (names), texts, saved GPS places, 911 officers |
 | `tracks.json` | Track connections, laid blocks, diagonal-mirror flag |
+| `signs.json` | Activated sign tags and their owners (saved on every change) |
 
-Data is saved every 5 minutes and when the server stops. Trains, businesses, progression and playstyles are **not** saved. Test trains are removed on shutdown; if the server crashes while one is running, its armor stands stay behind (`/kill @e[type=armor_stand]` removes them if you have no real ones nearby).
+Other data is saved every 5 minutes and when the server stops. Trains, businesses, progression and playstyles are **not** saved. Test trains are removed on shutdown; if the server crashes while one is running, its armor stands stay behind (`/kill @e[type=armor_stand]` removes them if you have no real ones nearby).
 
 ## Verification status
 
@@ -162,6 +167,7 @@ Data is saved every 5 minutes and when the server stops. Trains, businesses, pro
 | Track block, 8 angles, curve laying | Yes | Not yet |
 | Test train smoothness and block height | Yes | Not yet |
 | Earning system and daily cap | Yes | Not yet |
+| Sign tags | Yes | Not yet |
 | Saving and loading of data files | Yes | Not yet |
 
 A successful build confirms compilation and packaging, not that every in-game feature behaves correctly. There are no automated tests yet. A step-by-step checklist is in [docs/TESTING.md](docs/TESTING.md).
@@ -172,6 +178,7 @@ A successful build confirms compilation and packaging, not that every in-game fe
 - Laid track blocks on slopes rise in whole-block steps; the train path itself is smooth.
 - Neighbouring angled track pieces overlap slightly at their edges and may flicker.
 - Money is shown in whole dollars, so cents earned are invisible until they add up.
+- Activated signs cannot be broken by other players, but can be lost if their supporting block is removed.
 - The older train simulation, community goals, events, playstyles and progression are placeholders.
 - Java players need the mod installed; Bedrock players need Hydraulic and its pack to see the track block.
 
@@ -181,7 +188,7 @@ A successful build confirms compilation and packaging, not that every in-game fe
 2. Jobs and a market (stalls, trading), replacing the stopgap earning system.
 3. Stations, lines, timetables and distance-and-busyness fares on the new track system, with admin and private lines.
 4. Government: appointed leader, treasury, government jobs and a spending log; elections later.
-5. Sign tags (station, board, open, business, bank) and train-car models with rider seats.
+5. Station and board sign tags, and train-car models with rider seats.
 
 Details in [docs/ROADMAP.md](docs/ROADMAP.md).
 

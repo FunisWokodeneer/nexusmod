@@ -14,6 +14,7 @@ All notable changes to Nexus Server. Versions follow `gradle.properties`. "Compi
 - Nexus Track block (`nexus:track`) with 8 rail angles; sneak-click linking of two track ends into a smooth curve; laying of blocks along the curve; `/track` admin commands; `/track testtrain` smooth-motion test train.
 - Earning from mining, crops and hostile mobs with a $150 daily cap per player, and `/earnings`.
 - Name auto-complete and `@s` for `/economy pay` and `/economy give`; known-name suggestions for `/text`, `/call` and `/phone share`.
+- Sign tags `[open]`, `[business]` and `[bank]`, activated with honeycomb (`docs/SIGNS.md`).
 - Documentation under `docs/`.
 
 ### Changed
