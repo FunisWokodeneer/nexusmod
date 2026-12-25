@@ -5,12 +5,12 @@ All notable changes to Nexus Server. Versions follow `gradle.properties`. "Compi
 ## 1.2.0 (current, in development)
 
 ### Added
-- Nexus Phone item (a renamed clock) with apps: phone, messages, contacts, banking, GPS, trains, business and 911.
+- Nexus Phone item (a renamed clock) with apps: phone, messages, contacts, banking, GPS, trains, business, government and 911.
+- Universal interface: the phone and government use the same vanilla dialog screens for Java and Bedrock, with the older chat menu and Bedrock forms as a fallback.
 - Texting with offline delivery and saved inboxes; calling with ringing, answering, talking (`/c`) and missed-call texts.
 - Messages as one conversation per person, with times, unread counts and Read/Delivered/Sent status.
 - GPS navigation with turn-by-turn arrows, distance, estimated time, arrival alert, saved places, locations from texts and 15-minute live location sharing (straight-line directions).
 - 911 emergency calls with officers (`/911 officer add|remove`), accept and resolve, and an automatic phone line to the caller.
-- Java chat menu with a status bar (time and money) and Bedrock touch forms with icons through the Geyser API.
 - Nexus Track block (`nexus:track`) with 8 rail angles; sneak-click linking of two track ends into a smooth curve; laying of blocks along the curve; `/track` admin commands; `/track testtrain` smooth-motion test train.
 - Earning from mining, crops and hostile mobs with a $150 daily cap per player, and `/earnings`.
 - Name auto-complete and `@s` for `/economy pay` and `/economy give`; known-name suggestions for `/text`, `/call` and `/phone share`.

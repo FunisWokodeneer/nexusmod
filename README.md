@@ -2,7 +2,7 @@
 
 Nexus Server is an actively developed, server-focused Fabric mod for Minecraft. It adds social, roleplay, economy, phone, emergency-service and public-transport systems intended to make a shared multiplayer world feel more like a connected community.
 
-It is designed for **Java Edition servers** and includes integration with **Geyser** so Bedrock players can join, use the phone through touch forms, and see the custom track block through **Hydraulic**.
+It is designed for **Java Edition servers** and includes integration with **Geyser** so Bedrock players can join, use the same menus as Java players, and see the custom track block through **Hydraulic**.
 
 > **Status: in development.** The project compiles on every change (see GitHub Actions), but most features have **not yet been tested on a live server**. See [Verification status](#verification-status) for exactly what has and has not been checked.
 
@@ -52,17 +52,19 @@ These versions come from `gradle.properties` and `fabric.mod.json`. Check the re
 
 Some parts are working systems and some are prototypes or placeholders. Where it matters, each item says which.
 
+### Universal interface
+
+The phone and government screens are vanilla **dialog** pop-ups with buttons, text fields and player pickers. Java shows them natively and Geyser shows them to Bedrock players as forms. If a screen cannot be built, the older chat menu or Bedrock form is used. Not yet tested in-game.
+
 ### In-game phone
 
 - **Nexus Phone item:** a renamed clock. New players receive one when they first join; `/phone get` gives another. Right-click to open it.
-- **Apps:** Phone (calls), Messages, Contacts, Banking, GPS, Trains, Business and 911.
+- **Apps:** Phone (calls), Messages, Contacts, Banking, GPS, Trains, Business, Government and 911.
 - **Texting:** one conversation per person with times, unread counts and Read/Delivered/Sent status; texts to offline players are saved.
-- **Calling:** ring for 30 seconds, answer or decline, talk with `/c <message>`, hang up with `/hangup`.
+- **Calling:** ring for 30 seconds, answer or decline, talk from the Phone screen or with `/c <message>`, then hang up.
 - **911:** report an emergency; registered officers (or admins, if no officer is online) are alerted. When an officer accepts, a phone line opens to the caller.
 - **Banking:** shows your balance and sends money to online players (same wallet as `/economy`).
 - **GPS:** turn-by-turn arrows with distance and estimated time, saved places, locations sent by text and opt-in live location sharing. Directions are a straight line and do not route around terrain.
-- **Java players** get a clickable chat menu with a status bar (time and money) and notifications.
-- **Bedrock players** get touch forms with app icons; the phone falls back to the chat menu if a form cannot be shown.
 - The Trains app lists active trains from the older train simulation (see below). The Business app lists owned businesses; nothing can create businesses yet.
 
 ### Economy
@@ -73,7 +75,7 @@ Some parts are working systems and some are prototypes or placeholders. Where it
 
 ### Government
 
-An operator appoints a leader, who appoints officials. The treasury pays government jobs and logged payments with a reason; officials have a daily limit and nobody can pay themselves. There is no phone app or election system yet. See [Government](docs/GOVERNMENT.md).
+An operator appoints a leader, who appoints officials. The treasury pays government jobs and logged payments with a reason; officials have a daily limit and nobody can pay themselves. It has a Government app on the phone; there is no election system yet. See [Government](docs/GOVERNMENT.md).
 
 ### Sign tags
 
@@ -171,7 +173,7 @@ Other data is saved every 5 minutes and when the server stops. Trains, businesse
 | Server starts with Nexus, Fabric API, Geyser, Floodgate and Hydraulic | Yes | Yes (server log) |
 | Hydraulic converts the Nexus mod's resources | Yes | Yes (server log); how it looks on Bedrock is unchecked |
 | Phone, texting, calling, 911, banking, GPS | Yes | Not yet |
-| Phone icons and layout on Bedrock | Yes | Not yet |
+| Dialog screens on Java and Bedrock | Yes | Not yet |
 | Track block, 8 angles, curve laying | Yes | Not yet |
 | Test train smoothness and block height | Yes | Not yet |
 | Earning system and daily cap | Yes | Not yet |
@@ -196,7 +198,7 @@ A successful build confirms compilation and packaging, not that every in-game fe
 1. Verify the existing features on a live server and fix what breaks.
 2. Stations, lines, timetables and distance-and-busyness fares on the new track system, with admin and private lines.
 3. Jobs and a market (stalls, trading), replacing the stopgap earning system.
-4. Government elections and a phone app.
+4. Government elections.
 5. Station and board sign tags, and train-car models with rider seats.
 
 Details in [docs/ROADMAP.md](docs/ROADMAP.md).
