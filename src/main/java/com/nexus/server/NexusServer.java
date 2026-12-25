@@ -17,6 +17,7 @@ import com.nexus.server.phone.GpsService;
 import com.nexus.server.phone.PhoneData;
 import com.nexus.server.phone.PhoneItem;
 import com.nexus.server.phone.PhoneService;
+import com.nexus.server.signs.SignService;
 import com.nexus.server.tracks.TestTrain;
 import com.nexus.server.tracks.TrackLinker;
 import com.nexus.server.tracks.TrackNetwork;
@@ -47,6 +48,7 @@ public class NexusServer implements ModInitializer {
 			EarningService.load();
 			PhoneData.get().load();
 			TrackNetwork.get().load();
+			SignService.load();
 		});
 		
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
@@ -87,6 +89,7 @@ public class NexusServer implements ModInitializer {
 		PhoneItem.register();
 		TrackNetworkCommands.register();
 		TrackLinker.register();
+		SignService.register();
 		TestTrain.register();
 		EarningService.register();
 		EarningCommands.register();
