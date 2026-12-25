@@ -9,17 +9,17 @@ Fabric Loom: 1.17.21
 > Task :processResources
 > Task :classes
 > Task :processIncludeJars
+> Task :jar
 > Task :compileTestJava NO-SOURCE
+> Task :assemble
 > Task :processTestResources NO-SOURCE
 > Task :testClasses UP-TO-DATE
-> Task :jar
-> Task :assemble
 > Task :test NO-SOURCE
 > Task :validateAccessWidener NO-SOURCE
 > Task :check UP-TO-DATE
 > Task :build
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798228649439.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798229165281.json
 
-BUILD SUCCESSFUL in 25s
+BUILD SUCCESSFUL in 14s
 4 actionable tasks: 4 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.0/userguide/configuration_cache_enabling.html
