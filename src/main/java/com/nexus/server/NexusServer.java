@@ -24,6 +24,7 @@ import com.nexus.server.tracks.TestTrain;
 import com.nexus.server.tracks.TrackLinker;
 import com.nexus.server.tracks.TrackNetwork;
 import com.nexus.server.trains.TrainSystem;
+import com.nexus.server.transit.TransitService;
 import net.minecraft.server.level.ServerPlayer;
 
 import org.slf4j.Logger;
@@ -94,6 +95,7 @@ public class NexusServer implements ModInitializer {
 		TrackLinker.register();
 		SignService.register();
 		GovernmentCommands.register();
+		TransitService.register();
 		TestTrain.register();
 		EarningService.register();
 		EarningCommands.register();

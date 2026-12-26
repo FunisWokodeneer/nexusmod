@@ -55,6 +55,7 @@ public class PhoneUI {
 	}
 
 	public static void openApp(ServerPlayer p, String appId) {
+		if (appId.equalsIgnoreCase("trains") && TransitUI.show(p)) return;
 		if (DialogUI.open(p, appId)) return;
 		if (appId.equalsIgnoreCase("messages")) {
 			fallback(p, () -> BedrockApps.chats(p), () -> JavaApps.chats(p));
