@@ -1,6 +1,6 @@
 package com.nexus.server.commands;
 
-import com.mojang.brigadier.arguments.IntegerArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
 import com.nexus.server.blocks.NexusBlocks;
 import com.nexus.server.tracks.TestTrain;
 import com.nexus.server.tracks.TrackLinker;
@@ -8,12 +8,12 @@ import com.nexus.server.tracks.TrackNetwork;
 import com.nexus.server.tracks.TrackStamper;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.Permissions;
 
 /**
  * /track (admin only): list, show, remove and re-lay track connections, plus test helpers.
@@ -21,14 +21,10 @@ import net.minecraft.server.permissions.Permissions;
  */
 public class TrackNetworkCommands {
 
-	private static boolean isAdmin(CommandSourceStack source) {
-		return source.permissions().hasPermission(Permissions.COMMANDS_ADMIN);
-	}
-
 	public static void register() {
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
 			dispatcher.register(Commands.literal("track")
-				.requires(TrackNetworkCommands::isAdmin)
+				.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_ADMINS))
 				.executes(ctx -> help(ctx.getSource()))
 				.then(Commands.literal("list").executes(ctx -> list(ctx.getSource())))
 				.then(Commands.literal("show").executes(ctx -> show(ctx.getSource())))
@@ -36,14 +32,14 @@ public class TrackNetworkCommands {
 				.then(Commands.literal("flip").executes(ctx -> flip(ctx.getSource())))
 				.then(Commands.literal("stoptrains").executes(ctx -> stopTrains(ctx.getSource())))
 				.then(Commands.literal("testtrain")
-					.then(Commands.argument("id", IntegerArgumentType.integer(1))
-						.executes(ctx -> testTrain(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "id")))))
+					.then(Commands.argument("id", IntegerArgument.integer(1))
+						.executes(ctx -> testTrain(ctx.getSource(), IntegerArgument.getInteger(ctx, "id")))))
 				.then(Commands.literal("remove")
-					.then(Commands.argument("id", IntegerArgumentType.integer(1))
-						.executes(ctx -> remove(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "id")))))
+					.then(Commands.argument("id", IntegerArgument.integer(1))
+						.executes(ctx -> remove(ctx.getSource(), IntegerArgument.getInteger(ctx, "id")))))
 				.then(Commands.literal("restamp")
-					.then(Commands.argument("id", IntegerArgumentType.integer(1))
-						.executes(ctx -> restamp(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "id"))))));
+					.then(Commands.argument("id", IntegerArgument.integer(1))
+						.executes(ctx -> restamp(ctx.getSource(), IntegerArgument.getInteger(ctx, "id"))))));
 		});
 	}
 

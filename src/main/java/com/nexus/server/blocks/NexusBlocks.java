@@ -14,7 +14,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -74,7 +74,7 @@ public class NexusBlocks {
 		TRACK = Registry.register(BuiltInRegistries.BLOCK, blockKey,
 			new TrackBlock(BlockBehaviour.Properties.of()
 				.strength(2.0f)
-				.sound(SoundType.METAL)
+				.sound(BlockSoundSets.METAL)
 				.noOcclusion()
 				.setId(blockKey)));
 

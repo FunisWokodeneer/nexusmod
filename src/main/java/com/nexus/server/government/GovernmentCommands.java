@@ -1,15 +1,17 @@
 package com.nexus.server.government;
 
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.nexus.server.commands.CommandSuggest;
 import com.nexus.server.phone.PhoneData;
 import com.nexus.server.phone.PhoneService;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.CommandPermissionLevels;
+import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.Permissions;
@@ -26,46 +28,46 @@ public class GovernmentCommands {
 		CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> dispatcher.register(literal("gov")
 			.executes(c -> info(c.getSource()))
 			.then(literal("info").executes(c -> info(c.getSource())))
-			.then(literal("leader").requires(GovernmentCommands::admin)
+			.then(literal("leader").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_ADMINS))
 				.then(literal("none").executes(c -> leader(c.getSource(), null)))
 				.then(player().executes(c -> leader(c.getSource(), name(c)))))
 			.then(literal("official")
 				.then(literal("add").then(player().executes(c -> official(c.getSource(), name(c), true))))
 				.then(literal("remove").then(player().executes(c -> official(c.getSource(), name(c), false)))))
-			.then(literal("limit").then(argument("amount", IntegerArgumentType.integer(0, 1000000))
-				.executes(c -> limit(c.getSource(), IntegerArgumentType.getInteger(c, "amount")))))
-			.then(literal("donate").then(argument("amount", IntegerArgumentType.integer(1, 1000000))
-				.executes(c -> donate(c.getSource(), IntegerArgumentType.getInteger(c, "amount")))))
-			.then(literal("pay").then(player().then(argument("amount", IntegerArgumentType.integer(1, 1000000))
-				.then(argument("reason", StringArgumentType.greedyString()).executes(c -> pay(c.getSource(), name(c),
-					IntegerArgumentType.getInteger(c, "amount"), StringArgumentType.getString(c, "reason")))))))
+			.then(literal("limit").then(argument("amount", IntegerArgument.integer(0, 1000000))
+				.executes(c -> limit(c.getSource(), IntegerArgument.getInteger(c, "amount")))))
+			.then(literal("donate").then(argument("amount", IntegerArgument.integer(1, 1000000))
+				.executes(c -> donate(c.getSource(), IntegerArgument.getInteger(c, "amount")))))
+			.then(literal("pay").then(player().then(argument("amount", IntegerArgument.integer(1, 1000000))
+				.then(argument("reason", StringArgument.greedyString()).executes(c -> pay(c.getSource(), name(c),
+					IntegerArgument.getInteger(c, "amount"), StringArgument.getString(c, "reason")))))))
 			.then(literal("jobs").executes(c -> jobs(c.getSource())))
 			.then(literal("job")
-				.then(literal("post").then(argument("amount", IntegerArgumentType.integer(1, 1000000))
-					.then(argument("description", StringArgumentType.greedyString()).executes(c -> post(c.getSource(),
-						IntegerArgumentType.getInteger(c, "amount"), StringArgumentType.getString(c, "description"))))))
+				.then(literal("post").then(argument("amount", IntegerArgument.integer(1, 1000000))
+					.then(argument("description", StringArgument.greedyString()).executes(c -> post(c.getSource(),
+						IntegerArgument.getInteger(c, "amount"), StringArgument.getString(c, "description"))))))
 				.then(literal("take").then(id().executes(c -> job(c.getSource(), "take", jobId(c)))))
 				.then(literal("done").then(id().executes(c -> job(c.getSource(), "done", jobId(c)))))
 				.then(literal("approve").then(id().executes(c -> job(c.getSource(), "approve", jobId(c)))))
 				.then(literal("cancel").then(id().executes(c -> job(c.getSource(), "cancel", jobId(c))))))
-			.then(literal("log").requires(GovernmentCommands::admin).executes(c -> log(c.getSource())))));
+			.then(literal("log").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_ADMINS)).executes(c -> log(c.getSource())))));
 	}
 
 	private static RequiredArgumentBuilder<CommandSourceStack, String> player() {
-		return argument("player", StringArgumentType.word())
-			.suggests((c, b) -> SharedSuggestionProvider.suggest(PhoneData.get().knownNames(), b));
+		return argument("player", StringArgument.word())
+			.suggests(CommandSuggest.of(() -> PhoneData.get().knownNames()));
 	}
 
 	private static RequiredArgumentBuilder<CommandSourceStack, Integer> id() {
-		return argument("id", IntegerArgumentType.integer(1));
+		return argument("id", IntegerArgument.integer(1));
 	}
 
 	private static String name(CommandContext<CommandSourceStack> c) {
-		return StringArgumentType.getString(c, "player");
+		return StringArgument.getString(c, "player");
 	}
 
 	private static int jobId(CommandContext<CommandSourceStack> c) {
-		return IntegerArgumentType.getInteger(c, "id");
+		return IntegerArgument.getInteger(c, "id");
 	}
 
 	private static boolean admin(CommandSourceStack s) {

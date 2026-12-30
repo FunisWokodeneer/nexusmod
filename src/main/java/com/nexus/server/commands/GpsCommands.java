@@ -1,7 +1,7 @@
 package com.nexus.server.commands;
 
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.nexus.server.phone.GpsService;
@@ -10,7 +10,8 @@ import com.nexus.server.phone.PhoneUI;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.function.BiConsumer;
@@ -29,15 +30,15 @@ public class GpsCommands {
 	/** /gps <word> <name> */
 	private static LiteralArgumentBuilder<CommandSourceStack> named(String word, BiConsumer<ServerPlayer, String> action) {
 		return Commands.literal(word)
-			.then(Commands.argument("name", StringArgumentType.word())
-				.suggests((ctx, builder) -> {
-					ServerPlayer p = ctx.getSource().getPlayer();
-					if (p != null && (word.equals("place") || word.equals("forget"))) {
-						return SharedSuggestionProvider.suggest(PhoneData.get().places(p.getUUID()).keySet(), builder);
+			.then(Commands.argument("name", StringArgument.word())
+				.suggests(SuggestionProviders.serverOnly((server, ctx, builder) -> {
+					// Saved places for "place" and "forget", player names for everything else
+					if (ctx.getSource().entity() instanceof ServerPlayer p && (word.equals("place") || word.equals("forget"))) {
+						return SuggestionContext.suggest(PhoneData.get().places(p.getUUID()).keySet(), builder);
 					}
-					return SharedSuggestionProvider.suggest(PhoneData.get().knownNames(), builder);
-				})
-				.executes(ctx -> run(ctx, p -> action.accept(p, StringArgumentType.getString(ctx, "name")))));
+					return SuggestionContext.suggest(PhoneData.get().knownNames(), builder);
+				}))
+				.executes(ctx -> run(ctx, p -> action.accept(p, StringArgument.getString(ctx, "name")))));
 	}
 
 	public static void register() {
@@ -53,15 +54,15 @@ public class GpsCommands {
 				.then(Commands.literal("unshare").executes(ctx -> run(ctx, GpsService::unshare)))
 				.then(Commands.literal("stop").executes(ctx -> run(ctx, GpsService::stop)))
 				.then(Commands.literal("coords")
-					.then(Commands.argument("x", IntegerArgumentType.integer())
-						.then(Commands.argument("z", IntegerArgumentType.integer())
+					.then(Commands.argument("x", IntegerArgument.integer())
+						.then(Commands.argument("z", IntegerArgument.integer())
 							.executes(ctx -> run(ctx, p -> GpsService.toCoords(p,
-								IntegerArgumentType.getInteger(ctx, "x"), IntegerArgumentType.getInteger(ctx, "z"))))))));
+								IntegerArgument.getInteger(ctx, "x"), IntegerArgument.getInteger(ctx, "z"))))))));
 
 			// Adds "/messages <player>" to the existing /messages command
 			dispatcher.register(Commands.literal("messages")
-				.then(Commands.argument("player", StringArgumentType.word())
-					.executes(ctx -> run(ctx, p -> PhoneUI.openThread(p, StringArgumentType.getString(ctx, "player"))))));
+				.then(Commands.argument("player", StringArgument.word())
+					.executes(ctx -> run(ctx, p -> PhoneUI.openThread(p, StringArgument.getString(ctx, "player"))))));
 		});
 	}
 }

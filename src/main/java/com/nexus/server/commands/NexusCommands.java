@@ -1,7 +1,7 @@
 package com.nexus.server.commands;
 
-import com.mojang.brigadier.arguments.DoubleArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.DoubleArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import com.nexus.server.NexusServer;
 import com.nexus.server.progression.ProgressionManager;
 import com.nexus.server.features.PlaystyleSystem;
@@ -12,6 +12,7 @@ import com.nexus.server.util.NexusUtils;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.permissions.Permissions;
@@ -56,22 +57,22 @@ public class NexusCommands {
 						.executes(ctx -> executeTrainHelp(ctx.getSource()))
 						// Admin only: spawning a train is free
 						.then(Commands.literal("spawn")
-							.requires(NexusCommands::isAdmin)
-							.then(Commands.argument("type", StringArgumentType.string())
-								.executes(ctx -> handleTrainCommand(ctx.getSource(), new String[]{"spawn", StringArgumentType.getString(ctx, "type")}))
+							.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_ADMINS))
+							.then(Commands.argument("type", StringArgument.string())
+								.executes(ctx -> handleTrainCommand(ctx.getSource(), new String[]{"spawn", StringArgument.getString(ctx, "type")}))
 							)
 						)
 						.then(Commands.literal("list")
 							.executes(ctx -> handleTrainCommand(ctx.getSource(), new String[]{"list"}))
 						)
 						.then(Commands.literal("info")
-							.then(Commands.argument("uuid", StringArgumentType.string())
-								.executes(ctx -> handleTrainCommand(ctx.getSource(), new String[]{"info", StringArgumentType.getString(ctx, "uuid")}))
+							.then(Commands.argument("uuid", StringArgument.string())
+								.executes(ctx -> handleTrainCommand(ctx.getSource(), new String[]{"info", StringArgument.getString(ctx, "uuid")}))
 							)
 						)
 						.then(Commands.literal("ride")
-							.then(Commands.argument("uuid", StringArgumentType.string())
-								.executes(ctx -> handleTrainCommand(ctx.getSource(), new String[]{"ride", StringArgumentType.getString(ctx, "uuid")}))
+							.then(Commands.argument("uuid", StringArgument.string())
+								.executes(ctx -> handleTrainCommand(ctx.getSource(), new String[]{"ride", StringArgument.getString(ctx, "uuid")}))
 							)
 						)
 					)
@@ -88,8 +89,8 @@ public class NexusCommands {
 					)
 					.then(Commands.literal("activities")
 						.executes(ctx -> handleEconomyCommand(ctx.getSource(), new String[]{"activities"}))
-						.then(Commands.argument("category", StringArgumentType.string())
-							.executes(ctx -> handleEconomyCommand(ctx.getSource(), new String[]{"activities", StringArgumentType.getString(ctx, "category")}))
+						.then(Commands.argument("category", StringArgument.string())
+							.executes(ctx -> handleEconomyCommand(ctx.getSource(), new String[]{"activities", StringArgument.getString(ctx, "category")}))
 						)
 					)
 					.then(Commands.literal("profile")
@@ -101,17 +102,17 @@ public class NexusCommands {
 					// The player argument auto-completes online names and understands @s
 					.then(Commands.literal("pay")
 						.then(Commands.argument("player", EntityArgument.player())
-							.then(Commands.argument("amount", DoubleArgumentType.doubleArg(0.01))
-								.executes(ctx -> handleEconomyCommand(ctx.getSource(), new String[]{"pay", EntityArgument.getPlayer(ctx, "player").getName().getString(), String.valueOf(DoubleArgumentType.getDouble(ctx, "amount"))}))
+							.then(Commands.argument("amount", DoubleArgument.doubleArg(0.01))
+								.executes(ctx -> handleEconomyCommand(ctx.getSource(), new String[]{"pay", EntityArgument.getPlayer(ctx, "player").getName().getString(), String.valueOf(DoubleArgument.getDouble(ctx, "amount"))}))
 							)
 						)
 					)
 					// Admin only: creates money out of thin air
 					.then(Commands.literal("give")
-						.requires(NexusCommands::isAdmin)
+						.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_ADMINS))
 						.then(Commands.argument("player", EntityArgument.player())
-							.then(Commands.argument("amount", DoubleArgumentType.doubleArg(0.01))
-								.executes(ctx -> handleEconomyCommand(ctx.getSource(), new String[]{"give", EntityArgument.getPlayer(ctx, "player").getName().getString(), String.valueOf(DoubleArgumentType.getDouble(ctx, "amount"))}))
+							.then(Commands.argument("amount", DoubleArgument.doubleArg(0.01))
+								.executes(ctx -> handleEconomyCommand(ctx.getSource(), new String[]{"give", EntityArgument.getPlayer(ctx, "player").getName().getString(), String.valueOf(DoubleArgument.getDouble(ctx, "amount"))}))
 							)
 						)
 					)
@@ -212,7 +213,7 @@ public class NexusCommands {
 
 	private static int executeInfo(CommandSourceStack source) {
 		source.sendSuccess(() -> NexusUtils.createServerMessage(
-			"Nexus Server v1.2.0 - Have Fun Together! 🎮"
+			"Nexus Server v1.3.0 - Have Fun Together! 🎮"
 		), false);
 		return 1;
 	}

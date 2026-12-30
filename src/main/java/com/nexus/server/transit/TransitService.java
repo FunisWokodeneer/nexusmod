@@ -1,8 +1,9 @@
 package com.nexus.server.transit;
 
+import com.nexus.server.commands.CommandSuggest;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.nexus.server.NexusServer;
 import com.nexus.server.tracks.TrackNetwork;
@@ -14,13 +15,13 @@ import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.CommandPermissionLevels;
+import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
@@ -341,28 +342,24 @@ public class TransitService {
 
 	// ----- commands -----
 
-	private static boolean admin(CommandSourceStack s) {
-		return s.permissions().hasPermission(Permissions.COMMANDS_ADMIN);
-	}
-
 	private static int say(CommandSourceStack s, String text) {
 		s.sendSystemMessage(Component.literal(text));
 		return 1;
 	}
 
 	private static RequiredArgumentBuilder<CommandSourceStack, String> name(String key, java.util.function.Supplier<List<String>> options) {
-		return argument(key, StringArgumentType.word()).suggests((c, b) -> SharedSuggestionProvider.suggest(options.get(), b));
+		return argument(key, StringArgument.word()).suggests(CommandSuggest.of(options));
 	}
 
 	private static void commands() {
 		CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> {
 			dispatcher.register(literal("station")
 				.then(literal("list").executes(c -> say(c.getSource(), "Stations: " + String.join(", ", stationNames()))))
-				.then(literal("add").requires(TransitService::admin).then(name("name", List::of)
-					.executes(c -> addStation(c.getSource(), StringArgumentType.getString(c, "name")))))
-				.then(literal("remove").requires(TransitService::admin).then(name("name", TransitService::stationNames)
+				.then(literal("add").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_ADMINS)).then(name("name", List::of)
+					.executes(c -> addStation(c.getSource(), StringArgument.getString(c, "name")))))
+				.then(literal("remove").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_ADMINS)).then(name("name", TransitService::stationNames)
 					.executes(c -> {
-						String n = StringArgumentType.getString(c, "name");
+						String n = StringArgument.getString(c, "name");
 						if (data.stations.remove(n) == null) {
 							return say(c.getSource(), "\u00a7cNo station called " + n + ".");
 						}
@@ -378,25 +375,25 @@ public class TransitService {
 					lineNames().forEach(n -> say(c.getSource(), describe(n)));
 					return 1;
 				}))
-				.then(literal("create").requires(TransitService::admin).then(name("line", List::of).executes(c -> {
-					String n = StringArgumentType.getString(c, "line");
+				.then(literal("create").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_ADMINS)).then(name("line", List::of).executes(c -> {
+					String n = StringArgument.getString(c, "line");
 					if (data.lines.putIfAbsent(n, new ArrayList<>()) != null) {
 						return say(c.getSource(), "\u00a7cThat line already exists.");
 					}
 					save();
 					return say(c.getSource(), "\u00a7aCreated line " + n + ". Now add its stops in order.");
 				})))
-				.then(literal("remove").requires(TransitService::admin).then(name("line", TransitService::lineNames).executes(c -> {
-					String n = StringArgumentType.getString(c, "line");
+				.then(literal("remove").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_ADMINS)).then(name("line", TransitService::lineNames).executes(c -> {
+					String n = StringArgument.getString(c, "line");
 					if (data.lines.remove(n) == null) {
 						return say(c.getSource(), "\u00a7cNo line called " + n + ".");
 					}
 					save();
 					return say(c.getSource(), "\u00a7aRemoved line " + n + ".");
 				})))
-				.then(literal("addstop").requires(TransitService::admin).then(name("line", TransitService::lineNames)
+				.then(literal("addstop").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_ADMINS)).then(name("line", TransitService::lineNames)
 					.then(name("station", TransitService::stationNames).executes(c -> addStop(c.getSource(),
-						StringArgumentType.getString(c, "line"), StringArgumentType.getString(c, "station")))))));
+						StringArgument.getString(c, "line"), StringArgument.getString(c, "station")))))));
 		});
 	}
 
