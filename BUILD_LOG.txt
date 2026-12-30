@@ -1,25 +1,26 @@
-exit code: 0
+exit code: 1
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.6.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798590147851.json
 
-> Configure project :
-Fabric Loom: 1.17.21
+[Incubating] Problems report is available at: file:///home/runner/work/nexusmod/nexusmod/build/reports/problems/problems-report.html
 
-> Task :compileJava
-> Task :processResources
-> Task :classes
-> Task :processIncludeJars
-> Task :compileTestJava NO-SOURCE
-> Task :jar
-> Task :processTestResources NO-SOURCE
-> Task :assemble
-> Task :testClasses UP-TO-DATE
-> Task :test NO-SOURCE
-> Task :validateAccessWidener NO-SOURCE
-> Task :check UP-TO-DATE
-> Task :build
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798246861375.json
+FAILURE: Build failed with an exception.
 
-BUILD SUCCESSFUL in 13s
-4 actionable tasks: 4 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.0/userguide/configuration_cache_enabling.html
+* What went wrong:
+A problem occurred configuring root project 'genesis-server'.
+> Could not resolve all artifacts for configuration 'classpath'.
+   > Could not resolve net.fabricmc:fabric-loom:1.19.7.
+     Required by:
+         buildscript of root project 'genesis-server' > net.fabricmc.fabric-loom:net.fabricmc.fabric-loom.gradle.plugin:1.19-SNAPSHOT:20261201.160004-7
+      > Plugin net.fabricmc:fabric-loom:1.19.7 requires at least Gradle 9.8.0. This build uses Gradle 9.6.0.
+
+* Try:
+> Upgrade to at least Gradle 9.8.0. See the instructions at https://docs.gradle.org/9.6.0/userguide/upgrading_version_8.html#sub:updating-gradle.
+> Downgrade plugin net.fabricmc:fabric-loom:1.19.7 to an older version compatible with Gradle 9.6.0.
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 7s
